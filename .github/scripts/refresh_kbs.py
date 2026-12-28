@@ -24,6 +24,7 @@ KBS_TARGETS = {
     "KBS24News.kr": "news24",
     "KBSNLife.kr": "kbsnlife",
     "KBSStory.kr": "kbsnw",
+    "KBSNKids.kr": "kbsnkids",
     "KBS1Radio.kr": "1radio-bora",
     "KBS2Radio.kr": "2radio-bora",
     "KBS2FM.kr": "2fm-bora",
