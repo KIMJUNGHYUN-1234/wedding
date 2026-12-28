@@ -15,9 +15,13 @@ data class Channel(
     val referer: String?
 )
 
-/** 채널 드로어 왼쪽 국가 버튼: 국내 채널(한국방송) / 베트남 채널(베트남방송) */
+/** 채널 드로어 왼쪽 국가 버튼: 국내 채널(한국방송) / 베트남 채널(베트남방송) / 미국 채널(미국방송) */
 const val COUNTRY_KOREA = "한국방송"
 const val COUNTRY_VIETNAM = "베트남방송"
+const val COUNTRY_USA = "미국방송"
 
 /** 베트남 채널의 group-title 접두사 (예: "VN · VTV", "VN · HTV") */
 const val VN_GROUP_PREFIX = "VN ·"
+
+/** 미국 채널의 group-title 접두사 (예: "US · 뉴스·경제", "US · 영화·예능·어린이") */
+const val US_GROUP_PREFIX = "US · "

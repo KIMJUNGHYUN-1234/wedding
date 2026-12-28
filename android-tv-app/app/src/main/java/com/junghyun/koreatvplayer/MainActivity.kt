@@ -43,23 +43,23 @@ import androidx.recyclerview.widget.RecyclerView
 import java.util.Locale
 
 /**
- * 한국TV 플레이어 메인 화면 (v1.3).
+ * 한국TV 플레이어 메인 화면 (v1.4).
  *
  * 전체 화면(드로어 닫힘) 리모컨 조작
  * - OK / Enter 짧게: 채널 드로어 열기 (오른쪽 열의 현재 시청 채널에 포커스)
- * - ◀ (D-pad Left): 채널 드로어 열기 (왼쪽 열의 현재 국가 버튼 — 한국방송/베트남방송 — 에 포커스)
+ * - ◀ (D-pad Left): 채널 드로어 열기 (왼쪽 열의 현재 국가 버튼 — 한국방송/베트남방송/미국방송 — 에 포커스)
  * - ▶ (D-pad Right): 설정 대화상자 바로 열기 (새로고침 · 주소 · 자동재생 · 앱 종료)
  * - 뒤로 가기: 채널 드로어 열기 ("한 번 더 누르면 종료됩니다") → 드로어에서 한 번 더 누르면 앱 종료
  * - ▲ / ▼ 또는 채널 업·다운: 이전·다음 채널 즉시 변경 + 하단 OSD
  * - 메뉴 버튼 / OK 길게 누르기: 설정 대화상자 열기
  *
- * 채널 드로어 (2열 사이드바: 왼쪽 국가 버튼(한국방송 · 베트남방송)+새로고침·설정·종료 | 오른쪽 채널 목록)
- * - 왼쪽 열에는 국가 버튼 2개(한국방송 · 베트남방송)만 크게 표시한다 (스크롤·잘림 없음)
- * - 채널 행의 작은 회색 글씨로 원래 그룹(지상파·KBS, VN · VTV 등)을 유지한다
+ * 채널 드로어 (2열 사이드바: 왼쪽 국가 버튼(한국방송 · 베트남방송 · 미국방송)+새로고침·설정·종료 | 오른쪽 채널 목록)
+ * - 왼쪽 열에는 국가 버튼 3개(한국방송 · 베트남방송 · 미국방송)만 크게 표시한다 (스크롤·잘림 없음)
+ * - 채널 행의 작은 회색 글씨로 원래 그룹(지상파·KBS, VN · VTV, US · 뉴스·경제 등)을 유지한다
  * - 채널 목록의 어느 행에서든 ◀: 왼쪽 열의 현재 국가 버튼으로 즉시 이동 (맨 위로 스크롤할 필요 없음)
  * - 국가 버튼/하단 버튼에서 ▶: 오른쪽 채널 목록으로 즉시 이동 (현재 채널 또는 첫 채널)
  * - 국가 버튼에서 OK: 해당 국가 채널만 표시하고 채널 목록 맨 위로 포커스
- * - 왼쪽 열 ▲▼: 한국방송 ↔ 베트남방송 ↔ 새로고침 ↔ 설정 ↔ 종료 를 위아래로 한 줄 이동
+ * - 왼쪽 열 ▲▼: 한국방송 ↔ 베트남방송 ↔ 미국방송 ↔ 새로고침 ↔ 설정 ↔ 종료 를 위아래로 한 줄 이동
  * - 채널 목록 맨 첫 행에서 ▲: 현재 국가 버튼으로 이동
  * - 뒤로 가기: 앱 종료
  */
@@ -89,6 +89,7 @@ class MainActivity : Activity() {
     private lateinit var exitButton: Button
     private lateinit var countryKoreaButton: Button
     private lateinit var countryVietnamButton: Button
+    private lateinit var countryUsaButton: Button
     private lateinit var channelList: RecyclerView
 
     private lateinit var player: ExoPlayer
@@ -188,6 +189,7 @@ class MainActivity : Activity() {
         exitButton = findViewById(R.id.exitButton)
         countryKoreaButton = findViewById(R.id.countryKoreaButton)
         countryVietnamButton = findViewById(R.id.countryVietnamButton)
+        countryUsaButton = findViewById(R.id.countryUsaButton)
         channelList = findViewById(R.id.channelList)
     }
 
@@ -208,9 +210,10 @@ class MainActivity : Activity() {
         channelList.adapter = channelAdapter
         channelList.itemAnimator = null
 
-        // 왼쪽 열: 국가 버튼 2개 (한국방송 · 베트남방송)
+        // 왼쪽 열: 국가 버튼 3개 (한국방송 · 베트남방송 · 미국방송)
         countryKoreaButton.setOnClickListener { onCountrySelected(COUNTRY_KOREA) }
         countryVietnamButton.setOnClickListener { onCountrySelected(COUNTRY_VIETNAM) }
+        countryUsaButton.setOnClickListener { onCountrySelected(COUNTRY_USA) }
 
         refreshButton.setOnClickListener {
             closeDrawer()
@@ -258,13 +261,17 @@ class MainActivity : Activity() {
         refreshDrawerCount()
     }
 
-    /** 채널의 원래 그룹(group-title)을 보고 한국방송/베트남방송 중 어디에 속하는지 정한다. */
-    private fun countryOf(channel: Channel): String =
-        if (channel.group.startsWith(VN_GROUP_PREFIX)) COUNTRY_VIETNAM else COUNTRY_KOREA
+    /** 채널의 원래 그룹(group-title)을 보고 한국방송/베트남방송/미국방송 중 어디에 속하는지 정한다. */
+    private fun countryOf(channel: Channel): String = when {
+        channel.group.startsWith(US_GROUP_PREFIX) -> COUNTRY_USA
+        channel.group.startsWith(VN_GROUP_PREFIX) -> COUNTRY_VIETNAM
+        else -> COUNTRY_KOREA
+    }
 
     private fun updateCountrySelection() {
         countryKoreaButton.isSelected = currentCountry == COUNTRY_KOREA
         countryVietnamButton.isSelected = currentCountry == COUNTRY_VIETNAM
+        countryUsaButton.isSelected = currentCountry == COUNTRY_USA
     }
 
     private fun refreshDrawerCount() {
@@ -529,7 +536,7 @@ class MainActivity : Activity() {
         drawerPanel.visibility = View.VISIBLE
         refreshDrawerCount()
 
-        // 재생 중인 채널의 국가(한국방송/베트남방송)에 왼쪽 국가 버튼을 맞춘다
+        // 재생 중인 채널의 국가(한국방송/베트남방송/미국방송)에 왼쪽 국가 버튼을 맞춘다
         channels.getOrNull(currentIndex)?.let { currentCountry = countryOf(it) }
         updateCountrySelection()
         applyFilter()
@@ -583,10 +590,14 @@ class MainActivity : Activity() {
         }
     }
 
-    /** 왼쪽 열의 현재 국가 버튼(한국방송 또는 베트남방송)으로 포커스 이동. */
+    /** 왼쪽 열의 현재 국가 버튼(한국방송 · 베트남방송 · 미국방송)으로 포커스 이동. */
     private fun focusActiveCountry() {
         if (!drawerOpen) return
-        val target = if (currentCountry == COUNTRY_VIETNAM) countryVietnamButton else countryKoreaButton
+        val target = when (currentCountry) {
+            COUNTRY_USA -> countryUsaButton
+            COUNTRY_VIETNAM -> countryVietnamButton
+            else -> countryKoreaButton
+        }
         target.requestFocus()
     }
 
@@ -644,7 +655,8 @@ class MainActivity : Activity() {
         val focused = currentFocus ?: return false
         return when {
             isInside(focused, channelList) -> handleChannelListDpad(event, focused)
-            focused === countryKoreaButton || focused === countryVietnamButton -> handleCountryDpad(event, focused)
+            focused === countryKoreaButton || focused === countryVietnamButton || focused === countryUsaButton ->
+                handleCountryDpad(event, focused)
             focused === refreshButton || focused === settingsButton || focused === exitButton ->
                 handleActionButtonsDpad(event, focused)
             else -> false
@@ -677,7 +689,7 @@ class MainActivity : Activity() {
         return false
     }
 
-    /** 왼쪽 열 상단 국가 버튼(한국방송 · 베트남방송): ▶ = 채널 목록, ◀ = 막힘, ▲ = 위 버튼(베트남 → 한국), ▼ = 다음 버튼(한국 → 베트남 → 새로고침). */
+    /** 왼쪽 열 상단 국가 버튼(한국방송 · 베트남방송 · 미국방송): ▶ = 채널 목록, ◀ = 막힘, ▲ = 위 버튼(미국 → 베트남 → 한국), ▼ = 다음 버튼(한국 → 베트남 → 미국 → 새로고침). */
     private fun handleCountryDpad(event: KeyEvent, focused: View): Boolean {
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
@@ -686,15 +698,21 @@ class MainActivity : Activity() {
             }
             KeyEvent.KEYCODE_DPAD_LEFT -> return true
             KeyEvent.KEYCODE_DPAD_UP -> {
-                if (event.repeatCount == 0 && focused === countryVietnamButton) {
-                    countryKoreaButton.requestFocus()
+                if (event.repeatCount == 0) {
+                    when (focused) {
+                        countryUsaButton -> countryVietnamButton.requestFocus()
+                        countryVietnamButton -> countryKoreaButton.requestFocus()
+                    }
                 }
                 return true
             }
             KeyEvent.KEYCODE_DPAD_DOWN -> {
                 if (event.repeatCount == 0) {
-                    if (focused === countryKoreaButton) countryVietnamButton.requestFocus()
-                    else refreshButton.requestFocus()
+                    when (focused) {
+                        countryKoreaButton -> countryVietnamButton.requestFocus()
+                        countryVietnamButton -> countryUsaButton.requestFocus()
+                        countryUsaButton -> refreshButton.requestFocus()
+                    }
                 }
                 return true
             }
@@ -702,7 +720,7 @@ class MainActivity : Activity() {
         return false
     }
 
-    /** 왼쪽 열 하단 버튼(새로고침 · 설정 · 종료): 위아래로 한 줄 이동(종료 ↔ 설정 ↔ 새로고침 ↔ 베트남방송 ↔ 한국방송), ▶ = 채널 목록. */
+    /** 왼쪽 열 하단 버튼(새로고침 · 설정 · 종료): 위아래로 한 줄 이동(종료 ↔ 설정 ↔ 새로고침 ↔ 미국방송 ↔ 베트남방송 ↔ 한국방송), ▶ = 채널 목록. */
     private fun handleActionButtonsDpad(event: KeyEvent, focused: View): Boolean {
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
@@ -712,7 +730,7 @@ class MainActivity : Activity() {
             KeyEvent.KEYCODE_DPAD_LEFT -> return true
             KeyEvent.KEYCODE_DPAD_UP -> {
                 when (focused) {
-                    refreshButton -> { countryVietnamButton.requestFocus(); return true }
+                    refreshButton -> { countryUsaButton.requestFocus(); return true }
                     settingsButton -> { refreshButton.requestFocus(); return true }
                     exitButton -> { settingsButton.requestFocus(); return true }
                 }
