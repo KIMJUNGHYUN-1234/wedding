@@ -22,6 +22,11 @@
     <string name="action_refresh">새로고침</string>
     <string name="action_settings">설정</string>
     <string name="action_exit">종료</string>
+    <string name="subtitle_on">자막: 켬</string>
+    <string name="subtitle_off">자막: 끔</string>
+    <string name="subtitle_toast_off">자막을 껐습니다</string>
+    <string name="subtitle_toast_on">자막을 켰습니다</string>
+    <string name="subtitle_toast_no_track">자막 켜짐 (이 채널은 내장 자막 없음)</string>
     <string name="settings">설정</string>
     <string name="drawer_count">채널 %1$d개</string>
     <string name="drawer_hint">◀▶ 열 이동 · ▲▼ 이동 · OK 선택 · 뒤로 종료</string>
@@ -38,7 +43,7 @@
     <string name="osd_refreshing">재생목록 새로 받는 중…</string>
     <string name="osd_refreshed">재생목록을 새로 받았습니다 · 채널 %1$d개</string>
     <string name="osd_refresh_failed">재생목록 갱신 실패: %1$s</string>
-    <string name="osd_hint">OK·◀ 채널 목록  |  ▲▼ 채널 변경  |  ▶ 메뉴·설정  |  뒤로 목록/종료</string>
+    <string name="osd_hint">OK·◀·▶ 채널 목록  |  ▲▼ 채널 변경  |  뒤로 목록/종료</string>
 
     <!-- 설정 대화상자 -->
     <string name="settings_title">설정</string>

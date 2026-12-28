@@ -2,7 +2,7 @@ package com.junghyun.koreatvplayer
 
 import android.content.Context
 
-/** SharedPreferences 래퍼: 재생목록 URL, 마지막 시청 채널, 자동 재생 설정. */
+/** SharedPreferences 래퍼: 재생목록 URL, 마지막 시청 채널, 자동 재생, 내장 자막 설정. */
 class Prefs(context: Context) {
 
     private val sp = context.applicationContext
@@ -32,10 +32,18 @@ class Prefs(context: Context) {
             sp.edit().putString(KEY_LAST_URL, value).apply()
         }
 
+    /** HLS/CC 내장 자막 표시 여부 (기본 켜짐). */
+    var subtitlesEnabled: Boolean
+        get() = sp.getBoolean(KEY_SUBTITLES, true)
+        set(value) {
+            sp.edit().putBoolean(KEY_SUBTITLES, value).apply()
+        }
+
     private companion object {
         const val KEY_URL = "playlist_url"
         const val KEY_AUTOPLAY_LAST = "autoplay_last"
         const val KEY_LAST_NAME = "last_channel_name"
         const val KEY_LAST_URL = "last_channel_url"
+        const val KEY_SUBTITLES = "subtitles_enabled"
     }
 }

@@ -25,6 +25,7 @@ import androidx.annotation.OptIn
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
@@ -37,31 +38,37 @@ import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.PlayerView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import java.util.Locale
 
 /**
- * 한국TV 플레이어 메인 화면 (v1.4).
+ * 한국TV 플레이어 메인 화면 (v1.5).
  *
  * 전체 화면(드로어 닫힘) 리모컨 조작
  * - OK / Enter 짧게: 채널 드로어 열기 (오른쪽 열의 현재 시청 채널에 포커스)
  * - ◀ (D-pad Left): 채널 드로어 열기 (왼쪽 열의 현재 국가 버튼 — 한국방송/베트남방송/미국방송 — 에 포커스)
- * - ▶ (D-pad Right): 설정 대화상자 바로 열기 (새로고침 · 주소 · 자동재생 · 앱 종료)
+ * - ▶ (D-pad Right): 채널 드로어 열기 (현재 시청 채널에 포커스) — 설정 대화상자는 열지 않는다
  * - 뒤로 가기: 채널 드로어 열기 ("한 번 더 누르면 종료됩니다") → 드로어에서 한 번 더 누르면 앱 종료
  * - ▲ / ▼ 또는 채널 업·다운: 이전·다음 채널 즉시 변경 + 하단 OSD
- * - 메뉴 버튼 / OK 길게 누르기: 설정 대화상자 열기
+ * - 메뉴 버튼 / OK 길게 누르기: 설정 대화상자 열기 (또는 드로어의 설정 버튼)
  *
- * 채널 드로어 (2열 사이드바: 왼쪽 국가 버튼(한국방송 · 베트남방송 · 미국방송)+새로고침·설정·종료 | 오른쪽 채널 목록)
- * - 왼쪽 열에는 국가 버튼 3개(한국방송 · 베트남방송 · 미국방송)만 크게 표시한다 (스크롤·잘림 없음)
+ * 채널 드로어 (2열 사이드바: 왼쪽 국가 버튼(한국방송 · 베트남방송 · 미국방송)+자막·새로고침·설정·종료 | 오른쪽 채널 목록)
+ * - 왼쪽 열에는 국가 버튼 3개(한국방송 · 베트남방송 · 미국방송)만 크게 표시하고, 그 아래에 자막 토글·새로고침·설정·종료 버튼이 고정된다 (스크롤·잘림 없음)
+ * - 자막 버튼(자막: 켬/끔): HLS/CC 내장 자막(CEA-608 · WebVTT)을 켜고 끈다. 기본 켜짐
  * - 채널 행의 작은 회색 글씨로 원래 그룹(지상파·KBS, VN · VTV, US · 뉴스·경제 등)을 유지한다
  * - 채널 목록의 어느 행에서든 ◀: 왼쪽 열의 현재 국가 버튼으로 즉시 이동 (맨 위로 스크롤할 필요 없음)
  * - 국가 버튼/하단 버튼에서 ▶: 오른쪽 채널 목록으로 즉시 이동 (현재 채널 또는 첫 채널)
  * - 국가 버튼에서 OK: 해당 국가 채널만 표시하고 채널 목록 맨 위로 포커스
- * - 왼쪽 열 ▲▼: 한국방송 ↔ 베트남방송 ↔ 미국방송 ↔ 새로고침 ↔ 설정 ↔ 종료 를 위아래로 한 줄 이동
+ * - 왼쪽 열 ▲▼: 한국방송 ↔ 베트남방송 ↔ 미국방송 ↔ 자막 ↔ 새로고침 ↔ 설정 ↔ 종료 를 위아래로 한 줄 이동
  * - 채널 목록 맨 첫 행에서 ▲: 현재 국가 버튼으로 이동
- * - 뒤로 가기: 앱 종료
+ * - 뒤로 가기: 앱 종료 (종료 확인 대화상자)
+ *
+ * 설정 대화상자
+ * - 처음 포커스는 '닫기' 버튼 — OK 한 번이면 바로 닫힌다
+ * - 뒤로 가기 / ESC 키 → OnKeyListener에서 즉시 닫는다 (리모컨 기종과 무관)
  */
 @OptIn(UnstableApi::class)
 class MainActivity : Activity() {
@@ -85,6 +92,7 @@ class MainActivity : Activity() {
     private lateinit var drawerPanel: View
     private lateinit var drawerCount: TextView
     private lateinit var refreshButton: Button
+    private lateinit var subtitleButton: Button
     private lateinit var settingsButton: Button
     private lateinit var exitButton: Button
     private lateinit var countryKoreaButton: Button
@@ -185,6 +193,7 @@ class MainActivity : Activity() {
         drawerPanel = findViewById(R.id.drawerPanel)
         drawerCount = findViewById(R.id.drawerCount)
         refreshButton = findViewById(R.id.refreshButton)
+        subtitleButton = findViewById(R.id.subtitleButton)
         settingsButton = findViewById(R.id.settingsButton)
         exitButton = findViewById(R.id.exitButton)
         countryKoreaButton = findViewById(R.id.countryKoreaButton)
@@ -200,6 +209,59 @@ class MainActivity : Activity() {
         playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
         playerView.setShutterBackgroundColor(Color.BLACK)
         playerView.player = player
+        setupSubtitleView()
+        applySubtitlePreference()
+        updateSubtitleButtonLabel()
+    }
+
+    // ------------------------------------------------------------------
+    // 내장 자막 (HLS/CC — CEA-608 · WebVTT) 토글
+    // ------------------------------------------------------------------
+
+    /** TV 거실 시청에 맞게 자막 스타일을 잡는다: 흰 글씨 + 검은 외곽선 + 반투명 검은 배경, 화면 높이의 5% 크기. */
+    private fun setupSubtitleView() {
+        val subtitleView = playerView.subtitleView ?: return
+        subtitleView.setStyle(
+            CaptionStyleCompat(
+                Color.WHITE,
+                Color.argb(0x99, 0, 0, 0),
+                Color.TRANSPARENT,
+                CaptionStyleCompat.EDGE_TYPE_OUTLINE,
+                Color.BLACK,
+                null
+            )
+        )
+        subtitleView.setFractionalTextSize(0.05f)
+        subtitleView.setApplyEmbeddedFontSizes(false)
+    }
+
+    /** 저장된 자막 설정을 플레이어에 반영한다 (텍스트 트랙 비활성화 = 자막 끔). */
+    private fun applySubtitlePreference() {
+        player.trackSelectionParameters = player.trackSelectionParameters
+            .buildUpon()
+            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !prefs.subtitlesEnabled)
+            .build()
+    }
+
+    private fun updateSubtitleButtonLabel() {
+        subtitleButton.text = getString(
+            if (prefs.subtitlesEnabled) R.string.subtitle_on else R.string.subtitle_off
+        )
+    }
+
+    private fun toggleSubtitles() {
+        prefs.subtitlesEnabled = !prefs.subtitlesEnabled
+        updateSubtitleButtonLabel()
+        applySubtitlePreference()
+        val message = if (!prefs.subtitlesEnabled) {
+            getString(R.string.subtitle_toast_off)
+        } else {
+            val hasTextTrack = player.currentTracks.groups.any {
+                it.type == C.TRACK_TYPE_TEXT && it.isSupported
+            }
+            getString(if (hasTextTrack) R.string.subtitle_toast_on else R.string.subtitle_toast_no_track)
+        }
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 
     private fun setupDrawer() {
@@ -210,11 +272,12 @@ class MainActivity : Activity() {
         channelList.adapter = channelAdapter
         channelList.itemAnimator = null
 
-        // 왼쪽 열: 국가 버튼 3개 (한국방송 · 베트남방송 · 미국방송)
+        // 왼쪽 열: 국가 버튼 3개 (한국방송 · 베트남방송 · 미국방송) + 자막 · 새로고침 · 설정 · 종료
         countryKoreaButton.setOnClickListener { onCountrySelected(COUNTRY_KOREA) }
         countryVietnamButton.setOnClickListener { onCountrySelected(COUNTRY_VIETNAM) }
         countryUsaButton.setOnClickListener { onCountrySelected(COUNTRY_USA) }
 
+        subtitleButton.setOnClickListener { toggleSubtitles() }
         refreshButton.setOnClickListener {
             closeDrawer()
             manualRefresh()
@@ -657,7 +720,7 @@ class MainActivity : Activity() {
             isInside(focused, channelList) -> handleChannelListDpad(event, focused)
             focused === countryKoreaButton || focused === countryVietnamButton || focused === countryUsaButton ->
                 handleCountryDpad(event, focused)
-            focused === refreshButton || focused === settingsButton || focused === exitButton ->
+            focused === refreshButton || focused === subtitleButton || focused === settingsButton || focused === exitButton ->
                 handleActionButtonsDpad(event, focused)
             else -> false
         }
@@ -689,7 +752,7 @@ class MainActivity : Activity() {
         return false
     }
 
-    /** 왼쪽 열 상단 국가 버튼(한국방송 · 베트남방송 · 미국방송): ▶ = 채널 목록, ◀ = 막힘, ▲ = 위 버튼(미국 → 베트남 → 한국), ▼ = 다음 버튼(한국 → 베트남 → 미국 → 새로고침). */
+    /** 왼쪽 열 상단 국가 버튼(한국방송 · 베트남방송 · 미국방송): ▶ = 채널 목록, ◀ = 막힘, ▲ = 위 버튼(미국 → 베트남 → 한국), ▼ = 다음 버튼(한국 → 베트남 → 미국 → 자막). */
     private fun handleCountryDpad(event: KeyEvent, focused: View): Boolean {
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
@@ -711,7 +774,7 @@ class MainActivity : Activity() {
                     when (focused) {
                         countryKoreaButton -> countryVietnamButton.requestFocus()
                         countryVietnamButton -> countryUsaButton.requestFocus()
-                        countryUsaButton -> refreshButton.requestFocus()
+                        countryUsaButton -> subtitleButton.requestFocus()
                     }
                 }
                 return true
@@ -720,7 +783,7 @@ class MainActivity : Activity() {
         return false
     }
 
-    /** 왼쪽 열 하단 버튼(새로고침 · 설정 · 종료): 위아래로 한 줄 이동(종료 ↔ 설정 ↔ 새로고침 ↔ 미국방송 ↔ 베트남방송 ↔ 한국방송), ▶ = 채널 목록. */
+    /** 왼쪽 열 하단 버튼(자막 · 새로고침 · 설정 · 종료): 위아래로 한 줄 이동(종료 ↔ 설정 ↔ 새로고침 ↔ 자막 ↔ 미국방송 ↔ 베트남방송 ↔ 한국방송), ▶ = 채널 목록. */
     private fun handleActionButtonsDpad(event: KeyEvent, focused: View): Boolean {
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
@@ -730,13 +793,15 @@ class MainActivity : Activity() {
             KeyEvent.KEYCODE_DPAD_LEFT -> return true
             KeyEvent.KEYCODE_DPAD_UP -> {
                 when (focused) {
-                    refreshButton -> { countryUsaButton.requestFocus(); return true }
+                    subtitleButton -> { countryUsaButton.requestFocus(); return true }
+                    refreshButton -> { subtitleButton.requestFocus(); return true }
                     settingsButton -> { refreshButton.requestFocus(); return true }
                     exitButton -> { settingsButton.requestFocus(); return true }
                 }
             }
             KeyEvent.KEYCODE_DPAD_DOWN -> {
                 when (focused) {
+                    subtitleButton -> { refreshButton.requestFocus(); return true }
                     refreshButton -> { settingsButton.requestFocus(); return true }
                     settingsButton -> { exitButton.requestFocus(); return true }
                     exitButton -> return true
@@ -773,6 +838,7 @@ class MainActivity : Activity() {
         val dialog = Dialog(this)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         dialog.setContentView(R.layout.dialog_settings)
+        dialog.setCancelable(true)
         dialog.setCanceledOnTouchOutside(true)
 
         val urlInput = dialog.findViewById<EditText>(R.id.urlInput)
@@ -787,6 +853,18 @@ class MainActivity : Activity() {
         urlInput.setText(prefs.playlistUrl)
         autoplayCheck.isChecked = prefs.autoplayLast
         statusText.text = getString(R.string.settings_status_current, channels.size)
+
+        // 리모컨 기종과 무관하게 '뒤로 가기'·'ESC' 키로 설정창을 즉시 닫는다 (포커스 위치와 무관).
+        dialog.setOnKeyListener { d, keyCode, event ->
+            if ((keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ESCAPE) &&
+                event.action == KeyEvent.ACTION_UP
+            ) {
+                d.dismiss()
+                true
+            } else {
+                false
+            }
+        }
 
         // TV 리모컨: URL 입력칸에 포커스가 들어가 있어도 ▼를 누르면 즉시 '자동 재생' 체크박스로 빠져나온다.
         urlInput.setOnKeyListener { _, keyCode, event ->
@@ -846,14 +924,15 @@ class MainActivity : Activity() {
         }
         dialog.setOnShowListener {
             // 첫 포커스를 URL 입력칸(EditText)에 두면 리모컨 방향키가 글자 커서를 움직여서
-            // 설정창이 멈춘 것처럼 느껴지므로, '지금 새로고침' 버튼에 포커스를 고정한다.
+            // 설정창이 멈춘 것처럼 느껴지므로, '닫기' 버튼에 포커스를 고정한다.
+            // (실수로 설정창이 열렸어도 OK 한 번이면 바로 닫힌다.)
             urlInput.clearFocus()
-            refreshButtonInDialog.requestFocus()
+            closeButton.requestFocus()
             // 일부 TV에서 창이 활성화된 직후 첫 포커스를 다시 입력칸으로 가져가는 경우를 한 번 더 막는다
-            refreshButtonInDialog.post {
+            closeButton.post {
                 if (dialog.isShowing && dialog.currentFocus === urlInput) {
                     urlInput.clearFocus()
-                    refreshButtonInDialog.requestFocus()
+                    closeButton.requestFocus()
                 }
             }
         }
@@ -900,7 +979,7 @@ class MainActivity : Activity() {
 
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
                 if (!drawerOpen) {
-                    showSettings()
+                    openDrawer(DrawerFocus.CHANNEL)
                     return true
                 }
             }
