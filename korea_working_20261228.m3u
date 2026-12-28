@@ -3,20 +3,22 @@
 https://world.gscdn.kbs.co.kr/world-01/world-01_sd.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly93b3JsZC5nc2Nkbi5rYnMuY28ua3Ivd29ybGQtMDEvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODY0MjU0N319fV19&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=XXzTQQItzaDJMcGUwwgWpGVxzPipmHlilgnrpHqrQd4y8o4em-hcFv1v4ZoxCnCGGNAKEo3YALQJUgFmogP4RDmr3rrcIy1p~IiDkh3Ybm0wz13luZgiS-W~z7j4M-1yDO0~WW4i4fk2Z-5FN6PVs1ueWTGAbSvmlmWeWuvctH1mAA4biygBJO8IX~SyWAjuiRK5ElWzqGvwYJVvo93vCrp8oUlOpQ10kiNdQF3tt2kKroJ-lfCdDluis9Mm7OLu9V9tYcI332U6NNHUIG21nYyuz8DcjuMA-PHukMXzECyHzgQhvvMkwLNzxlV~R8LfA5OuA2AZDXJj11idK398SQ__
 #EXTINF:-1 tvg-id="KBS24News.kr" tvg-logo="https://padmin.static.kbs.co.kr/live/2025/3/21/1742522477055_445256.png" group-title="지상파·KBS",KBS NEWS 24
 https://news24.gscdn.kbs.co.kr/news24-02/news24-02_hd.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9uZXdzMjQuZ3NjZG4ua2JzLmNvLmtyL25ld3MyNC0wMi8qIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzk4NjQyNTQ4fX19XX0_&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=j6yzPgJNEHAA8IusQITvjZoGNW8tx5hETlgjMHX8sc57pHcr~IG80uPRrB~c9cAUvenpIP6nzyEq036uQcfVEfAiL50DXTsXRKTw8BlvBi3Fa~nRQwYKKBhnOx7UZBpkLgccA3e-6h1v8gdRr3AIEod8xAGd0LjYH-3dGM-Nbmlfl4cJmLdTzTv70rjK-zj813nr7ibDM6g~gfxc6Qs6NJHMSsKrKWKLq2G-VyPt8t4hl7~xCSW2Wxu-~5fvMOf5cC2TUMvLwGU72NjFYc02Z0xUBB5Q7XiPRVhQ2LtAaByRvnH~x~o4BORL4enLzdHm6AcGVeRPBxu872thViEg9g__
-#EXTINF:-1 tvg-id="KBSNLife.kr" tvg-logo="https://i.imgur.com/ZIIb0kU.png" group-title="지상파·KBS",KBSN Life
-https://kbsnlife.gscdn.kbs.co.kr/kbsnlife-01/kbsnlife-01_sd.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9rYnNubGlmZS5nc2Nkbi5rYnMuY28ua3Iva2JzbmxpZmUtMDEvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODY0MjU0OH19fV19&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=YXp2719EhHRo4eXtQebsHWAiYdP4pdgAh5vZp-dyM4MXj2No2fvb-2EfuljRPiv-d8Un8MwC8QgwBAxk03lGaEKNcJSjrn1FtMGMzyDMw5h-5geXwHtvn696dP8g2XrBVllbotdyVRnuD5tfqI66M9knLIGKBWh40Qdg0fbKLLRTExo-NoxHjYb0l2Hp1OXVxOOoLupU1w3JdvTHe5oMHf3lG3WTlUjmnAbGaQhw4ka~1XafueW0qpUwszFH4BcAkPfm3GFmKsxYfL16NTE54GO04nSjZmm9GhhkvlnbMyU9aN3ejuIC~TycXYnQabCoqLN9G~Gf7U9BUYAG1igE1w__
-#EXTINF:-1 tvg-id="KBSStory.kr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/KBS_Story.svg/960px-KBS_Story.svg.png" group-title="지상파·KBS",KBS Story
-https://kbsnw.gscdn.kbs.co.kr/kbsnw-01/kbsnw-01_sd.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9rYnNudy5nc2Nkbi5rYnMuY28ua3Iva2JzbnctMDEvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODY0MjU0OH19fV19&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=JFFihOtMeLDD11fEvistDsFpWINE5RZ0MYeqK3Zyc8PMSvAxshX3OOoRgovQrQQRBkMesfD4JLN7ZdI2ss5S4RUHfO8tSD--AMm~bLilfhFBdXltd2DgqRDTFaHRPgH6TouATbw6KMHrVDA68P7RGMHGTjEgag1zid~Hs-0RgX8imqo96KL9zljjCxZgfhaK6zI1JBEd8SYgElpjm6M36xI~uSUiw51D9Wdu2Jl8IbYwnCeCA-VXJa0GbphAYvUC9DjtzvgMkU63i998zGQPdrRzwnv3EY7tvnxLJLKBKmMQksZR0H7NjaAkvknGbLMiLHPxWVrF4PVUJ2K2siZD7A__
-#EXTINF:-1 tvg-id="KBS1Radio.kr" group-title="지상파·KBS",KBS 1라디오 (보이는 라디오)
-https://1radio-bora.gscdn.kbs.co.kr/1radio-bora-01/1radio-bora-01_hd.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xcmFkaW8tYm9yYS5nc2Nkbi5rYnMuY28ua3IvMXJhZGlvLWJvcmEtMDEvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODY0MjU0OX19fV19&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=irjaVaH0KdsNsO9iFAV0fFW3R-2sA4dMTHLDiFw4~kZvBr4tgn0MZsdtDP9muZ78qTW8HyEGH-~c8-1nWRrCNBnnRAS~c~uLXVr~TATSLcLotZtFUoZQeUEfBoKx78ye2deLLjUiPpiDR6feWklD~nNdy1yGvzk4QLeE~RjPo9q6XIqNuqmeizm8BAj31Lu94tCTyur04T8PYHAI60fsHAJdjZ~S4VRumxnGc29JD29QcOvsRJg8oHHu~xvGsCGN0fzv-wXxjV4J2dQL7KmJJoTpWQBobhycuqZk50Zo0g5WD94fAkx8j2YyDNadQNWwV7FkNZa52l8dlAEZQwB8Iw__
-#EXTINF:-1 tvg-id="KBS2Radio.kr" group-title="지상파·KBS",KBS 2라디오 (보이는 라디오)
-https://2radio-bora.gscdn.kbs.co.kr/2radio-bora-01/2radio-bora-01_hd.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8ycmFkaW8tYm9yYS5nc2Nkbi5rYnMuY28ua3IvMnJhZGlvLWJvcmEtMDEvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODY0MjU0OX19fV19&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=Gp9bzNCXuF7nTwJLPdnAUv9LA1d324Rqz0yoYh~AIf6u5o3MfyRhT1cPifpGeMWjwwX1qDnTlhUyxm7GL6mvfNgtD~3FnAZIOBtfghW6VIslEEh7VGWGOb6LgMtuLLF1sYLa1t05h4jc09cYnLXEk7~FsfhwetIcXakr9WdG9RkJt5d7rvDdd~ytKq~tTv6Hitn~X6YSdS3EqqA4EK3ESm0IV9mHNqOnnTyfJdRb5jZY5O4aHpJUGFevxPAwjHbSQf98g0Xo6LP0kEBVrHbDwpeXUTsL8dRS4k6gskk4HAx4HH4e449gvwIdOy6rLKMuAWXOQ4-qYYkl6tMedVC1YQ__
-#EXTINF:-1 tvg-id="KBS2FM.kr" group-title="지상파·KBS",KBS 2FM (보이는 라디오)
-https://2fm-bora.gscdn.kbs.co.kr/2fm-bora-01/2fm-bora-01_hd.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8yZm0tYm9yYS5nc2Nkbi5rYnMuY28ua3IvMmZtLWJvcmEtMDEvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODY0MjU1MH19fV19&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=V5dA24gRaN0GdjqmMj6Zg46NxH76WYNaWKWjKF20SX1G3Gmz81AtVOWxAAiVrN-EfXBJkLjIz7x0nmqlP~BxGDtWYMD~EY11IS5ws55Ado8UFWWd0SzjA2K7798bhU0SYDgh5tYwNLlGJD4svuzv-S1j59GN8FXUAKsR9dAjzrIq1tRbynkOHuBmOO7u0xeqXviOQXs3Ci6rx829HTd16mC4yMhwRlUXy7tmSu6BJajz1MnXQEWycOoRrnZzigfmqoApheZbd9kRVGe6SPfI02T1qaIZXV1wreA6r0IjwtjNbG0zxhddRMBNmmATTpI7V8BpZzbRNv4FSjn9phDmxw__
+#EXTINF:-1 tvg-id="TVChosun.kr@SD" tvg-logo="https://i.imgur.com/62EwaCG.png" group-title="종합·문화·기타" http-referrer="http://broadcast.tvchosun.com/onair/on.cstv",TV조선
+#EXTVLCOPT:http-referrer=http://broadcast.tvchosun.com/onair/on.cstv
+http://onair.cdn.tvchosun.com/origin1/_definst_/tvchosun_s1/playlist.m3u8
+#EXTINF:-1 tvg-id="TVChosun2.kr@SD" tvg-logo="https://i.imgur.com/Ev5JoBJ.png" group-title="종합·문화·기타" http-referrer="http://broadcast.tvchosun.com/onair/on2.cstv",TV조선2
+#EXTVLCOPT:http-referrer=http://broadcast.tvchosun.com/onair/on2.cstv
+http://onair2.cdn.tvchosun.com/origin2/_definst_/tvchosun_s3/playlist.m3u8
+#EXTINF:-1 tvg-id="ChannelA.kr" tvg-logo="https://i.imgur.com/W9laHPD.png" group-title="종합·문화·기타",채널A
+https://channelaid3.ichannela.com/atv3/playlist.m3u8?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJwYXRoIjoiL2F0djMiLCJleHAiOjE3OTg1NDE3NTF9.a4aBSRwsAmt7z93OHE7i-gLrDAyQuqZRf0N3X4hKgiY
 #EXTINF:-1 tvg-id="EBS1TV.kr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/EBS_1TV_Logo.svg/960px-EBS_1TV_Logo.svg.png" group-title="교육·어린이",EBS 1TV
 https://ebsonair.ebs.co.kr/ebs1familypc/familypc1m/playlist.m3u8
 #EXTINF:-1 tvg-id="EBS2TV.kr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/EBS_2TV_Logo.svg/960px-EBS_2TV_Logo.svg.png" group-title="교육·어린이",EBS 2TV
 https://ebsonair.ebs.co.kr/ebs2familypc/familypc1m/playlist.m3u8
+#EXTINF:-1 tvg-id="KBSNLife.kr" tvg-logo="https://i.imgur.com/ZIIb0kU.png" group-title="지상파·KBS",KBSN Life
+https://kbsnlife.gscdn.kbs.co.kr/kbsnlife-01/kbsnlife-01_sd.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9rYnNubGlmZS5nc2Nkbi5rYnMuY28ua3Iva2JzbmxpZmUtMDEvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODY0MjU0OH19fV19&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=YXp2719EhHRo4eXtQebsHWAiYdP4pdgAh5vZp-dyM4MXj2No2fvb-2EfuljRPiv-d8Un8MwC8QgwBAxk03lGaEKNcJSjrn1FtMGMzyDMw5h-5geXwHtvn696dP8g2XrBVllbotdyVRnuD5tfqI66M9knLIGKBWh40Qdg0fbKLLRTExo-NoxHjYb0l2Hp1OXVxOOoLupU1w3JdvTHe5oMHf3lG3WTlUjmnAbGaQhw4ka~1XafueW0qpUwszFH4BcAkPfm3GFmKsxYfL16NTE54GO04nSjZmm9GhhkvlnbMyU9aN3ejuIC~TycXYnQabCoqLN9G~Gf7U9BUYAG1igE1w__
+#EXTINF:-1 tvg-id="KBSStory.kr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/KBS_Story.svg/960px-KBS_Story.svg.png" group-title="지상파·KBS",KBS Story
+https://kbsnw.gscdn.kbs.co.kr/kbsnw-01/kbsnw-01_sd.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9rYnNudy5nc2Nkbi5rYnMuY28ua3Iva2JzbnctMDEvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODY0MjU0OH19fV19&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=JFFihOtMeLDD11fEvistDsFpWINE5RZ0MYeqK3Zyc8PMSvAxshX3OOoRgovQrQQRBkMesfD4JLN7ZdI2ss5S4RUHfO8tSD--AMm~bLilfhFBdXltd2DgqRDTFaHRPgH6TouATbw6KMHrVDA68P7RGMHGTjEgag1zid~Hs-0RgX8imqo96KL9zljjCxZgfhaK6zI1JBEd8SYgElpjm6M36xI~uSUiw51D9Wdu2Jl8IbYwnCeCA-VXJa0GbphAYvUC9DjtzvgMkU63i998zGQPdrRzwnv3EY7tvnxLJLKBKmMQksZR0H7NjaAkvknGbLMiLHPxWVrF4PVUJ2K2siZD7A__
 #EXTINF:-1 tvg-id="EBSKids.kr@SD" tvg-logo="https://i.imgur.com/62oo8Bx.png" group-title="교육·어린이",EBS Kids
 https://ebsonair.ebs.co.kr/ebsufamilypc/familypc1m/playlist.m3u8
 #EXTINF:-1 tvg-id="EBSEnglish.kr@SD" tvg-logo="https://i.imgur.com/5wLJzb0.png" group-title="교육·어린이",EBS English
@@ -25,48 +27,48 @@ https://ebsonair.ebs.co.kr/plus3familypc/familypc1m/playlist.m3u8
 https://ebsonair.ebs.co.kr/plus1familypc/familypc1m/playlist.m3u8
 #EXTINF:-1 tvg-id="EBSPlus2.kr@SD" tvg-logo="https://i.imgur.com/pllIMGi.png" group-title="교육·어린이",EBS Plus 2
 https://ebsonair.ebs.co.kr/plus2familypc/familypc1m/playlist.m3u8
-#EXTINF:-1 tvg-id="OUN.kr@SD" tvg-logo="https://i.imgur.com/7s6JtcU.png" group-title="교육·어린이",OUN (방송대학TV)
-https://live.knou.ac.kr/knou1/live1/playlist.m3u8
-#EXTINF:-1 tvg-id="HLCGDTV.kr@SD" tvg-logo="https://i.imgur.com/ABdmZMc.png" group-title="지역방송",G1방송 (강원)
-https://media.g1tv.co.kr/live/_definst_/tv.stream/playlist.m3u8
+#EXTINF:-1 tvg-id="GugakTV.kr@SD" tvg-logo="https://i.imgur.com/Ey7Htm8.png" group-title="종합·문화·기타",국악방송
+https://mgugaklive.nowcdn.co.kr/gugakvideo/gugakvideo.stream/playlist.m3u8
+#EXTINF:-1 tvg-id="KTV.kr@SD" tvg-logo="https://i.ibb.co/WkrLDJW/Screenshot-20230714-135036-removebg-preview.png" group-title="보도·공공·경제",KTV
+https://hlive.ktv.go.kr/live/klive_h.stream/playlist.m3u8
+#EXTINF:-1 tvg-id="TBSTV.kr@SD" tvg-logo="https://i.imgur.com/iOnWS6V.png" group-title="보도·공공·경제",TBS TV
+https://cdntv.tbs.seoul.kr/tbs/tbs_tv_web.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="HLANDTV.kr@SD" tvg-logo="https://i.imgur.com/lthyx2P.png" group-title="지역방송",춘천MBC
 https://stream.chmbc.co.kr/TV/myStream/playlist.m3u8
 #EXTINF:-1 tvg-id="HLCQDTV.kr@SD" tvg-logo="https://i.imgur.com/HCbvAiM.png" group-title="지역방송",대전MBC
 https://ns1.tjmbc.co.kr/live/myStream.sdp/playlist.m3u8
 #EXTINF:-1 tvg-id="HLAODTV.kr@SD" tvg-logo="https://i.imgur.com/uR0gScb.png" group-title="지역방송",MBC충북
 https://mbccbp.coreit.co.kr/cj_live/myStream.sdp/playlist.m3u8
-#EXTINF:-1 tvg-id="HLDRDTV.kr@SD" tvg-logo="https://i.imgur.com/zVunmpQ.png" group-title="지역방송",CJB 청주방송
-http://1.222.207.80:1935/live/cjbtv/playlist.m3u8
 #EXTINF:-1 tvg-id="HLCTDTV.kr@SD" tvg-logo="https://i.imgur.com/LlYQR8m.png" group-title="지역방송",대구MBC
 https://5ee1ec6f32118.streamlock.net/live/livetv/playlist.m3u8
-#EXTINF:-1 tvg-id="HLDEDTV.kr@SD" tvg-logo="https://i.imgur.com/jknoVmp.png" group-title="지역방송",TBC 대구방송
-http://203.251.91.122:1935/on-air-Backup/tv/playlist.m3u8
-#EXTINF:-1 tvg-id="HLDPDTV.kr@SD" tvg-logo="https://i.imgur.com/BBCoqIf.png" group-title="지역방송",UBC 울산방송
-https://stream.ubc.co.kr/hls/ubctvstream/index.m3u8
-#EXTINF:-1 tvg-id="HLDHDTV.kr@SD" tvg-logo="https://i.imgur.com/Srsw4Mi.png" group-title="지역방송",KBC 광주방송
-https://vod.ikbc.co.kr/KBCTV/tv/playlist.m3u8
-#EXTINF:-1 tvg-id="KCTV.kr@SD" tvg-logo="https://i.imgur.com/IHkZpaI.png" group-title="지역방송",KCTV 광주방송
-http://119.77.96.184:1935/chn05/chn05/playlist.m3u8
 #EXTINF:-1 tvg-id="HLAMDTV.kr@SD" tvg-logo="https://i.imgur.com/5oraHc0.png" group-title="지역방송",목포MBC
 http://vod.mpmbc.co.kr:1935/live/encoder-tv/playlist.m3u8
 #EXTINF:-1 tvg-id="HLATDTV.kr@SD" tvg-logo="https://i.imgur.com/3VSuYsn.png" group-title="지역방송",여수MBC
 https://5c3639aa99149.streamlock.net/live_TV/tv/playlist.m3u8
-#EXTINF:-1 tvg-id="JTV.kr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Jtv_logo.svg/500px-Jtv_logo.svg.png" group-title="지역방송",JTV 전주방송
-https://61ff3340258d2.streamlock.net/jtv_live/myStream/playlist.m3u8
 #EXTINF:-1 tvg-id="HLAJDTV.kr@SD" tvg-logo="https://i.imgur.com/JM4rxGU.png" group-title="지역방송",제주MBC
 https://wowza.jejumbc.com/live/tv_jejumbc/playlist.m3u8
+#EXTINF:-1 tvg-id="HLDEDTV.kr@SD" tvg-logo="https://i.imgur.com/jknoVmp.png" group-title="지역방송",TBC 대구방송
+http://203.251.91.122:1935/on-air-Backup/tv/playlist.m3u8
+#EXTINF:-1 tvg-id="HLDHDTV.kr@SD" tvg-logo="https://i.imgur.com/Srsw4Mi.png" group-title="지역방송",KBC 광주방송
+https://vod.ikbc.co.kr/KBCTV/tv/playlist.m3u8
+#EXTINF:-1 tvg-id="HLDPDTV.kr@SD" tvg-logo="https://i.imgur.com/BBCoqIf.png" group-title="지역방송",UBC 울산방송
+https://stream.ubc.co.kr/hls/ubctvstream/index.m3u8
+#EXTINF:-1 tvg-id="JTV.kr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Jtv_logo.svg/500px-Jtv_logo.svg.png" group-title="지역방송",JTV 전주방송
+https://61ff3340258d2.streamlock.net/jtv_live/myStream/playlist.m3u8
+#EXTINF:-1 tvg-id="HLDRDTV.kr@SD" tvg-logo="https://i.imgur.com/zVunmpQ.png" group-title="지역방송",CJB 청주방송
+http://1.222.207.80:1935/live/cjbtv/playlist.m3u8
+#EXTINF:-1 tvg-id="HLCGDTV.kr@SD" tvg-logo="https://i.imgur.com/ABdmZMc.png" group-title="지역방송",G1방송 (강원)
+https://media.g1tv.co.kr/live/_definst_/tv.stream/playlist.m3u8
 #EXTINF:-1 tvg-id="HLKJDTV.kr@SD" tvg-logo="https://i.imgur.com/iAz0Psw.png" group-title="지역방송",JIBS 제주방송
 https://media.jibs.co.kr/stream/1/play.m3u8
-#EXTINF:-1 tvg-id="ArirangTV.kr@Korea" tvg-logo="https://i.imgur.com/Asu5pE9.png" group-title="보도·공공·경제",Arirang TV Korea
-https://amdlive-ch04-ctnd-com.akamaized.net/arirang_4ch/smil:arirang_4ch.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="ArirangTV.kr" tvg-logo="https://i.imgur.com/RuHZ6Dx.png" group-title="보도·공공·경제",Arirang TV World
-http://amdlive.ctnd.com.edgesuite.net/arirang_1ch/smil:arirang_1ch.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="ArirangRadio.kr@SD" tvg-logo="https://i.imgur.com/5lPfpmV.png" group-title="보도·공공·경제",Arirang Radio
-http://amdlive-ch01.ctnd.com.edgesuite.net/arirang_3ch/smil:arirang_3ch.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="KTV.kr@SD" tvg-logo="https://i.ibb.co/WkrLDJW/Screenshot-20230714-135036-removebg-preview.png" group-title="보도·공공·경제",KTV
-https://hlive.ktv.go.kr/live/klive_h.stream/playlist.m3u8
-#EXTINF:-1 tvg-id="TBSTV.kr@SD" tvg-logo="https://i.imgur.com/iOnWS6V.png" group-title="보도·공공·경제",TBS TV
-https://cdntv.tbs.seoul.kr/tbs/tbs_tv_web.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="KCTV.kr@SD" tvg-logo="https://i.imgur.com/IHkZpaI.png" group-title="지역방송",KCTV 광주방송
+http://119.77.96.184:1935/chn05/chn05/playlist.m3u8
+#EXTINF:-1 tvg-id="KBS2FM.kr" group-title="지상파·KBS",KBS 2FM (보이는 라디오)
+https://2fm-bora.gscdn.kbs.co.kr/2fm-bora-01/2fm-bora-01_hd.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8yZm0tYm9yYS5nc2Nkbi5rYnMuY28ua3IvMmZtLWJvcmEtMDEvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODY0MjU1MH19fV19&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=V5dA24gRaN0GdjqmMj6Zg46NxH76WYNaWKWjKF20SX1G3Gmz81AtVOWxAAiVrN-EfXBJkLjIz7x0nmqlP~BxGDtWYMD~EY11IS5ws55Ado8UFWWd0SzjA2K7798bhU0SYDgh5tYwNLlGJD4svuzv-S1j59GN8FXUAKsR9dAjzrIq1tRbynkOHuBmOO7u0xeqXviOQXs3Ci6rx829HTd16mC4yMhwRlUXy7tmSu6BJajz1MnXQEWycOoRrnZzigfmqoApheZbd9kRVGe6SPfI02T1qaIZXV1wreA6r0IjwtjNbG0zxhddRMBNmmATTpI7V8BpZzbRNv4FSjn9phDmxw__
+#EXTINF:-1 tvg-id="KBS1Radio.kr" group-title="지상파·KBS",KBS 1라디오 (보이는 라디오)
+https://1radio-bora.gscdn.kbs.co.kr/1radio-bora-01/1radio-bora-01_hd.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xcmFkaW8tYm9yYS5nc2Nkbi5rYnMuY28ua3IvMXJhZGlvLWJvcmEtMDEvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODY0MjU0OX19fV19&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=irjaVaH0KdsNsO9iFAV0fFW3R-2sA4dMTHLDiFw4~kZvBr4tgn0MZsdtDP9muZ78qTW8HyEGH-~c8-1nWRrCNBnnRAS~c~uLXVr~TATSLcLotZtFUoZQeUEfBoKx78ye2deLLjUiPpiDR6feWklD~nNdy1yGvzk4QLeE~RjPo9q6XIqNuqmeizm8BAj31Lu94tCTyur04T8PYHAI60fsHAJdjZ~S4VRumxnGc29JD29QcOvsRJg8oHHu~xvGsCGN0fzv-wXxjV4J2dQL7KmJJoTpWQBobhycuqZk50Zo0g5WD94fAkx8j2YyDNadQNWwV7FkNZa52l8dlAEZQwB8Iw__
+#EXTINF:-1 tvg-id="KBS2Radio.kr" group-title="지상파·KBS",KBS 2라디오 (보이는 라디오)
+https://2radio-bora.gscdn.kbs.co.kr/2radio-bora-01/2radio-bora-01_hd.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8ycmFkaW8tYm9yYS5nc2Nkbi5rYnMuY28ua3IvMnJhZGlvLWJvcmEtMDEvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODY0MjU0OX19fV19&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=Gp9bzNCXuF7nTwJLPdnAUv9LA1d324Rqz0yoYh~AIf6u5o3MfyRhT1cPifpGeMWjwwX1qDnTlhUyxm7GL6mvfNgtD~3FnAZIOBtfghW6VIslEEh7VGWGOb6LgMtuLLF1sYLa1t05h4jc09cYnLXEk7~FsfhwetIcXakr9WdG9RkJt5d7rvDdd~ytKq~tTv6Hitn~X6YSdS3EqqA4EK3ESm0IV9mHNqOnnTyfJdRb5jZY5O4aHpJUGFevxPAwjHbSQf98g0Xo6LP0kEBVrHbDwpeXUTsL8dRS4k6gskk4HAx4HH4e449gvwIdOy6rLKMuAWXOQ4-qYYkl6tMedVC1YQ__
 #EXTINF:-1 tvg-id="NBS.kr@SD" tvg-logo="https://i.imgur.com/pOSroOE.png" group-title="보도·공공·경제",NBS 한국농업방송
 https://media.joycorp.co.kr:4443/live/ngrp:live_all/playlist.m3u8
 #EXTINF:-1 tvg-id="NHTV.kr@SD" tvg-logo="https://i.imgur.com/DfECkgB.png" group-title="보도·공공·경제",NHTV 농협방송
@@ -76,18 +78,16 @@ http://mediaworks.dema.mil.kr:1935/live_edge/cudo.sdp/playlist.m3u8
 #EXTINF:-1 tvg-id="WBCTV.kr@SD" tvg-logo="https://i.imgur.com/IkFev3L.png" group-title="보도·공공·경제" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",WBC 복지TV
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36
 https://hls.midibus.kinxcdn.com/live/ch_19b36d47/19b81079d4dfc4f7/playlist.m3u8
-#EXTINF:-1 tvg-id="TVChosun.kr@SD" tvg-logo="https://i.imgur.com/62EwaCG.png" group-title="종합·문화·기타" http-referrer="http://broadcast.tvchosun.com/onair/on.cstv",TV조선
-#EXTVLCOPT:http-referrer=http://broadcast.tvchosun.com/onair/on.cstv
-http://onair.cdn.tvchosun.com/origin1/_definst_/tvchosun_s1/playlist.m3u8
-#EXTINF:-1 tvg-id="TVChosun2.kr@SD" tvg-logo="https://i.imgur.com/Ev5JoBJ.png" group-title="종합·문화·기타" http-referrer="http://broadcast.tvchosun.com/onair/on2.cstv",TV조선2
-#EXTVLCOPT:http-referrer=http://broadcast.tvchosun.com/onair/on2.cstv
-http://onair2.cdn.tvchosun.com/origin2/_definst_/tvchosun_s3/playlist.m3u8
-#EXTINF:-1 tvg-id="ChannelA.kr" tvg-logo="https://i.imgur.com/W9laHPD.png" group-title="종합·문화·기타",채널A
-https://channelaid3.ichannela.com/atv3/playlist.m3u8?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJwYXRoIjoiL2F0djMiLCJleHAiOjE3OTg1NDE3NTF9.a4aBSRwsAmt7z93OHE7i-gLrDAyQuqZRf0N3X4hKgiY
-#EXTINF:-1 tvg-id="GugakTV.kr@SD" tvg-logo="https://i.imgur.com/Ey7Htm8.png" group-title="종합·문화·기타",국악방송
-https://mgugaklive.nowcdn.co.kr/gugakvideo/gugakvideo.stream/playlist.m3u8
 #EXTINF:-1 tvg-id="ABN.kr@SD" tvg-logo="https://www.abn.co.kr/resources/images/logo.png" group-title="종합·문화·기타",ABN 아름방송
 https://vod2.abn.co.kr/IPHONE/abn.m3u8
+#EXTINF:-1 tvg-id="OUN.kr@SD" tvg-logo="https://i.imgur.com/7s6JtcU.png" group-title="교육·어린이",OUN (방송대학TV)
+https://live.knou.ac.kr/knou1/live1/playlist.m3u8
+#EXTINF:-1 tvg-id="ArirangTV.kr@Korea" tvg-logo="https://i.imgur.com/Asu5pE9.png" group-title="보도·공공·경제",Arirang TV Korea
+https://amdlive-ch04-ctnd-com.akamaized.net/arirang_4ch/smil:arirang_4ch.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="ArirangTV.kr" tvg-logo="https://i.imgur.com/RuHZ6Dx.png" group-title="보도·공공·경제",Arirang TV World
+http://amdlive.ctnd.com.edgesuite.net/arirang_1ch/smil:arirang_1ch.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="ArirangRadio.kr@SD" tvg-logo="https://i.imgur.com/5lPfpmV.png" group-title="보도·공공·경제",Arirang Radio
+http://amdlive-ch01.ctnd.com.edgesuite.net/arirang_3ch/smil:arirang_3ch.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="BBSTV.kr@SD" tvg-logo="https://i.imgur.com/01UmXRe.png" group-title="종교",BBS 불교방송
 http://bbstv.clouducs.com:1935/bbstv-live/livestream/playlist.m3u8
 #EXTINF:-1 tvg-id="BTNTV.kr@SD" tvg-logo="https://i.imgur.com/sOoS7RQ.png" group-title="종교",BTN 불교TV
