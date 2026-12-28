@@ -42,7 +42,7 @@ import androidx.recyclerview.widget.RecyclerView
 import java.util.Locale
 
 /**
- * 한국TV 플레이어 메인 화면 (v1.1).
+ * 한국TV 플레이어 메인 화면 (v1.2).
  *
  * 전체 화면(드로어 닫힘) 리모컨 조작
  * - OK / Enter 짧게: 채널 드로어 열기 (오른쪽 열의 현재 시청 채널에 포커스)
@@ -808,6 +808,16 @@ class MainActivity : Activity() {
         autoplayCheck.isChecked = prefs.autoplayLast
         statusText.text = getString(R.string.settings_status_current, channels.size)
 
+        // TV 리모컨: URL 입력칸에 포커스가 들어가 있어도 ▼를 누르면 즉시 '자동 재생' 체크박스로 빠져나온다.
+        urlInput.setOnKeyListener { _, keyCode, event ->
+            if (event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                autoplayCheck.requestFocus()
+                true
+            } else {
+                false
+            }
+        }
+
         restoreButton.setOnClickListener {
             urlInput.setText(PlaylistStore.DEFAULT_URL)
             urlInput.setSelection(urlInput.text.length)
@@ -851,6 +861,21 @@ class MainActivity : Activity() {
             val width = minOf((resources.displayMetrics.widthPixels * 0.92f).toInt(), dp(640))
             w.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
             w.setGravity(Gravity.CENTER)
+            // TV에서 설정창을 열 때 소프트 키보드가 자동으로 올라오지 않게 한다
+            w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
+        }
+        dialog.setOnShowListener {
+            // 첫 포커스를 URL 입력칸(EditText)에 두면 리모컨 방향키가 글자 커서를 움직여서
+            // 설정창이 멈춘 것처럼 느껴지므로, '지금 새로고침' 버튼에 포커스를 고정한다.
+            urlInput.clearFocus()
+            refreshButtonInDialog.requestFocus()
+            // 일부 TV에서 창이 활성화된 직후 첫 포커스를 다시 입력칸으로 가져가는 경우를 한 번 더 막는다
+            refreshButtonInDialog.post {
+                if (dialog.isShowing && dialog.currentFocus === urlInput) {
+                    urlInput.clearFocus()
+                    refreshButtonInDialog.requestFocus()
+                }
+            }
         }
         dialog.setOnDismissListener {
             if (settingsDialog === dialog) settingsDialog = null
@@ -858,7 +883,6 @@ class MainActivity : Activity() {
         }
         settingsDialog = dialog
         dialog.show()
-        urlInput.requestFocus()
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()

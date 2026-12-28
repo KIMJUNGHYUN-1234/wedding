@@ -1,11 +1,11 @@
-# 한국TV 플레이어 (Korea TV Player) v1.1
+# 한국TV 플레이어 (Korea TV Player) v1.2
 
 Android TV / Google TV 리모컨(D-pad)에 최적화된 **M3U / HLS 라이브 TV 플레이어**입니다.
 Kotlin + Jetpack Media3(ExoPlayer 1.4.1)로 만들었으며, 휴대폰·태블릿에도 설치됩니다.
 
 - 앱 이름: **한국TV 플레이어**
 - 패키지: `com.junghyun.koreatvplayer`
-- 버전: **1.1** (versionCode 2)
+- 버전: **1.2** (versionCode 3)
 - 최소 지원: Android 5.0 (API 21) / 타깃: Android 14 (API 34)
 - 기본 재생목록: `https://raw.githubusercontent.com/KIMJUNGHYUN-1234/wedding/main/korea_working_20261228.m3u` (한국 채널 61개)
 
@@ -171,7 +171,10 @@ adb install -r app-debug.apk
 
 ## 설정 (재생목록 주소 변경 등)
 
-리모컨 **메뉴** 버튼 또는 **OK 길게 누르기** → 설정 대화상자
+리모컨 **메뉴** 버튼, 전체 화면에서 **▶**, 또는 **OK 길게 누르기** → 설정 대화상자
+
+설정창을 열면 포커스가 **지금 새로고침** 버튼에 놓입니다(URL 입력칸에 커서가 들어가지 않아 방향키가 막히지 않습니다).
+**OK** = 지금 새로고침 · **◀/▶** = 기본 주소 복원 ↔ 지금 새로고침 · **▼** = 저장·닫기·앱 종료 · **▲** = 자동 재생 체크박스(한 번 더 ▲를 누르면 URL 입력칸, URL 입력칸에서 **▼**를 누르면 바로 자동 재생 체크박스로 빠져나옴) · **뒤로 가기** = 설정창만 닫기.
 
 - **재생목록(M3U) 주소**: 다른 M3U 주소로 바꿀 수 있습니다.
 - **기본 주소 복원**: GitHub의 기본 주소(`…/wedding/main/korea_working_20261228.m3u`)로 되돌립니다.
