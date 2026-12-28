@@ -19,6 +19,7 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
+import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -41,16 +42,27 @@ import androidx.recyclerview.widget.RecyclerView
 import java.util.Locale
 
 /**
- * 한국TV 플레이어 메인 화면.
+ * 한국TV 플레이어 메인 화면 (v1.1).
  *
- * 리모컨 조작
- * - OK / Enter / ◀ (드로어 닫힘): 채널 드로어 열기·닫기
+ * 전체 화면(드로어 닫힘) 리모컨 조작
+ * - OK / Enter 짧게: 채널 드로어 열기 (오른쪽 열의 현재 시청 채널에 포커스)
+ * - ◀ (D-pad Left): 채널 드로어 열기 (왼쪽 열의 현재 카테고리에 포커스)
+ * - ▶ (D-pad Right): 설정 대화상자 바로 열기 (새로고침 · 주소 · 자동재생 · 앱 종료)
+ * - 뒤로 가기: 채널 드로어 열기 ("한 번 더 누르면 종료됩니다") → 드로어에서 한 번 더 누르면 앱 종료
  * - ▲ / ▼ 또는 채널 업·다운: 이전·다음 채널 즉시 변경 + 하단 OSD
- * - 메뉴 버튼 / OK 길게 누르기 / 드로어의 "설정": 재생목록 URL 설정 대화상자
- * - 뒤로 가기: 드로어가 열려 있으면 닫고, 아니면 앱 종료
+ * - 메뉴 버튼 / OK 길게 누르기: 설정 대화상자 열기
+ *
+ * 채널 드로어 (2열 사이드바: 왼쪽 카테고리+버튼 | 오른쪽 채널 목록)
+ * - 채널 목록의 어느 행에서든 ◀: 왼쪽 열의 현재 카테고리로 즉시 이동 (맨 위로 스크롤할 필요 없음)
+ * - 카테고리/버튼에서 ▶: 오른쪽 채널 목록으로 즉시 이동 (현재 채널 또는 첫 채널)
+ * - 카테고리에서 OK: 카테고리 선택 후 채널 목록 맨 위로 포커스
+ * - 채널 목록 맨 첫 행에서 ▲: 현재 카테고리로 이동
+ * - 뒤로 가기: 앱 종료
  */
 @OptIn(UnstableApi::class)
 class MainActivity : Activity() {
+
+    private enum class DrawerFocus { CHANNEL, CATEGORY }
 
     private lateinit var prefs: Prefs
 
@@ -68,7 +80,9 @@ class MainActivity : Activity() {
     private lateinit var osdGroup: TextView
     private lateinit var drawerPanel: View
     private lateinit var drawerCount: TextView
+    private lateinit var refreshButton: Button
     private lateinit var settingsButton: Button
+    private lateinit var exitButton: Button
     private lateinit var categoryList: RecyclerView
     private lateinit var channelList: RecyclerView
 
@@ -144,7 +158,7 @@ class MainActivity : Activity() {
     /** 휴대폰·태블릿에서 화면을 탭하면 채널 드로어를 연다 (TV 리모컨은 OK / ◀). */
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.action == MotionEvent.ACTION_UP && !drawerOpen) {
-            openDrawer()
+            openDrawer(DrawerFocus.CHANNEL)
             return true
         }
         return super.onTouchEvent(event)
@@ -165,7 +179,9 @@ class MainActivity : Activity() {
         osdGroup = findViewById(R.id.osdGroup)
         drawerPanel = findViewById(R.id.drawerPanel)
         drawerCount = findViewById(R.id.drawerCount)
+        refreshButton = findViewById(R.id.refreshButton)
         settingsButton = findViewById(R.id.settingsButton)
+        exitButton = findViewById(R.id.exitButton)
         categoryList = findViewById(R.id.categoryList)
         channelList = findViewById(R.id.channelList)
     }
@@ -183,15 +199,22 @@ class MainActivity : Activity() {
         channelAdapter = ChannelAdapter { index -> onChannelSelected(index) }
         categoryAdapter = CategoryAdapter { category -> onCategorySelected(category) }
 
+        // 오른쪽 열: 채널 목록 (세로)
         channelList.layoutManager = LinearLayoutManager(this)
         channelList.adapter = channelAdapter
         channelList.itemAnimator = null
 
-        categoryList.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        // 왼쪽 열: 카테고리 목록 (세로 한 줄, 전체 카테고리가 한 화면에 보임)
+        categoryList.layoutManager = LinearLayoutManager(this)
         categoryList.adapter = categoryAdapter
         categoryList.itemAnimator = null
 
+        refreshButton.setOnClickListener {
+            closeDrawer()
+            manualRefresh()
+        }
         settingsButton.setOnClickListener { showSettings() }
+        exitButton.setOnClickListener { exitApp() }
         retryButton.setOnClickListener { onRetryClicked() }
     }
 
@@ -205,7 +228,7 @@ class MainActivity : Activity() {
             // 캐시로 즉시 시작하고, 네트워크 갱신은 백그라운드에서 조용히 진행
             applyChannelList(cached)
             val start = pickStartIndex()
-            if (start >= 0) playChannel(start, showOsd = false)
+            if (start >= 0) playChannel(start, showOsd = true)
             refreshInBackground()
         } else {
             loadFromNetworkFirst()
@@ -221,7 +244,7 @@ class MainActivity : Activity() {
             } else {
                 applyChannelList(result.channels)
                 val start = pickStartIndex()
-                if (start >= 0) playChannel(start, showOsd = false)
+                if (start >= 0) playChannel(start, showOsd = true)
             }
         }
     }
@@ -300,6 +323,8 @@ class MainActivity : Activity() {
                 categoryAdapter.selected = currentCategory
                 categoryAdapter.notifyDataSetChanged()
                 applyFilter()
+                val pos = channelAdapter.positionOf(currentIndex).let { if (it >= 0) it else 0 }
+                focusChannelItem(pos)
             }
         }
     }
@@ -321,6 +346,14 @@ class MainActivity : Activity() {
             val idx = if (!prevName.isNullOrBlank()) channels.indexOfFirst { it.name == prevName } else -1
             val target = if (idx >= 0) idx else pickStartIndex()
             if (target >= 0) playChannel(target, showOsd = true)
+
+            if (drawerOpen) {
+                categoryAdapter.selected = currentCategory
+                categoryAdapter.notifyDataSetChanged()
+                applyFilter()
+                val pos = channelAdapter.positionOf(currentIndex).let { if (it >= 0) it else 0 }
+                focusChannelItem(pos)
+            }
             showOsdMessage(getString(R.string.osd_refreshed, channels.size))
         }
     }
@@ -497,21 +530,34 @@ class MainActivity : Activity() {
     }
 
     // ------------------------------------------------------------------
-    // 채널 드로어
+    // 채널 드로어 (2열: 왼쪽 카테고리+버튼 | 오른쪽 채널 목록)
     // ------------------------------------------------------------------
 
-    private fun openDrawer() {
+    private fun openDrawer(focus: DrawerFocus = DrawerFocus.CHANNEL) {
         if (drawerOpen) return
         drawerOpen = true
         drawerPanel.visibility = View.VISIBLE
         refreshDrawerCount()
 
+        // OK·뒤로로 열 때: 현재 재생 채널이 현재 카테고리 필터에 없으면 '전체'로 되돌린다
+        if (focus == DrawerFocus.CHANNEL) {
+            val cur = channels.getOrNull(currentIndex)
+            if (currentCategory != CATEGORY_ALL && cur != null && cur.group != currentCategory) {
+                currentCategory = CATEGORY_ALL
+            }
+        }
+
         categoryAdapter.selected = currentCategory
         categoryAdapter.notifyDataSetChanged()
         applyFilter()
 
-        val pos = channelAdapter.positionOf(currentIndex).let { if (it >= 0) it else 0 }
-        focusChannelItem(pos)
+        when (focus) {
+            DrawerFocus.CHANNEL -> {
+                val pos = channelAdapter.positionOf(currentIndex).let { if (it >= 0) it else 0 }
+                focusChannelItem(pos)
+            }
+            DrawerFocus.CATEGORY -> focusActiveCategory()
+        }
     }
 
     private fun closeDrawer() {
@@ -539,7 +585,9 @@ class MainActivity : Activity() {
             categoryAdapter.selected = category
             categoryAdapter.notifyDataSetChanged()
             applyFilter()
+            channelList.scrollToPosition(0)
         }
+        // 카테고리를 고르면 오른쪽 채널 목록의 맨 위(첫 채널)로 포커스
         focusChannelItem(0)
     }
 
@@ -553,22 +601,186 @@ class MainActivity : Activity() {
         }
     }
 
+    /** 왼쪽 열의 현재 선택된 카테고리로 포커스 이동. */
+    private fun focusActiveCategory() {
+        if (!drawerOpen) return
+        val pos = categories.indexOf(currentCategory).let { if (it >= 0) it else 0 }
+        focusCategoryItem(pos)
+    }
+
+    /** 왼쪽 열(카테고리/버튼)에서 ▶: 오른쪽 채널 목록으로 이동 (현재 채널이 보이면 그 행, 아니면 첫 행). */
+    private fun focusChannelFromCategory() {
+        if (!drawerOpen) return
+        var pos = channelAdapter.positionOf(currentIndex)
+        if (pos < 0) {
+            val lm = channelList.layoutManager as? LinearLayoutManager
+            val first = lm?.findFirstVisibleItemPosition() ?: 0
+            pos = if (first >= 0 && first < channelAdapter.itemCount) first else 0
+        }
+        focusChannelItem(pos)
+    }
+
+    /** 오른쪽 채널 목록의 한 행으로 포커스 이동. position 0은 맨 위, 나머지는 1/3 지점에 맞춘다. */
     private fun focusChannelItem(position: Int) {
-        if (position < 0 || position >= channelAdapter.itemCount) return
-        channelList.scrollToPosition(position)
-        requestItemFocus(position, 0)
+        if (!drawerOpen || position < 0 || position >= channelAdapter.itemCount) return
+        channelList.postDelayed({
+            if (!drawerOpen || position >= channelAdapter.itemCount) return@postDelayed
+            val lm = channelList.layoutManager as? LinearLayoutManager
+            if (lm != null && channelList.height > 0 && position > 0) {
+                lm.scrollToPositionWithOffset(position, channelList.height / 3)
+            } else {
+                channelList.scrollToPosition(position)
+            }
+            requestItemFocus(position, 0)
+        }, 20L)
     }
 
     private fun requestItemFocus(position: Int, attempt: Int) {
-        channelList.post {
-            if (!drawerOpen || position >= channelAdapter.itemCount) return@post
+        channelList.postDelayed({
+            if (!drawerOpen || position >= channelAdapter.itemCount) return@postDelayed
             val holder = channelList.findViewHolderForAdapterPosition(position)
             if (holder != null) {
                 holder.itemView.requestFocus()
-            } else if (attempt < 8) {
+            } else if (attempt < 12) {
                 requestItemFocus(position, attempt + 1)
             }
+        }, if (attempt == 0) 0L else 50L)
+    }
+
+    /** 왼쪽 카테고리 목록의 한 항목으로 포커스 이동. */
+    private fun focusCategoryItem(position: Int) {
+        if (!drawerOpen || position < 0 || position >= categoryAdapter.itemCount) return
+        categoryList.postDelayed({
+            if (!drawerOpen || position >= categoryAdapter.itemCount) return@postDelayed
+            categoryList.scrollToPosition(position)
+            requestCategoryFocus(position, 0)
+        }, 20L)
+    }
+
+    private fun requestCategoryFocus(position: Int, attempt: Int) {
+        categoryList.postDelayed({
+            if (!drawerOpen || position >= categoryAdapter.itemCount) return@postDelayed
+            val holder = categoryList.findViewHolderForAdapterPosition(position)
+            if (holder != null) {
+                holder.itemView.requestFocus()
+            } else if (attempt < 12) {
+                requestCategoryFocus(position, attempt + 1)
+            }
+        }, if (attempt == 0) 0L else 50L)
+    }
+
+    /**
+     * 드로어가 열려 있을 때 2열(왼쪽 카테고리·버튼 ↔ 오른쪽 채널 목록) 사이의 D-pad 이동을
+     * 기본 포커스 탐색에 맡기지 않고 명시적으로 처리한다.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (drawerOpen && settingsDialog?.isShowing != true && event.action == KeyEvent.ACTION_DOWN) {
+            if (handleDrawerDpad(event)) return true
         }
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun handleDrawerDpad(event: KeyEvent): Boolean {
+        val focused = currentFocus ?: return false
+        return when {
+            isInside(focused, channelList) -> handleChannelListDpad(event, focused)
+            isInside(focused, categoryList) -> handleCategoryListDpad(event, focused)
+            focused === refreshButton || focused === settingsButton || focused === exitButton ->
+                handleActionButtonsDpad(event, focused)
+            else -> false
+        }
+    }
+
+    /** 오른쪽 열(채널 목록): ◀ = 현재 카테고리, ▶ = 드로어 닫기, 첫 행 ▲ = 현재 카테고리. */
+    private fun handleChannelListDpad(event: KeyEvent, focused: View): Boolean {
+        when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> {
+                if (event.repeatCount == 0) focusActiveCategory()
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                if (event.repeatCount == 0) closeDrawer()
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_UP -> {
+                val pos = itemAdapterPosition(channelList, focused)
+                if (pos == 0) {
+                    if (event.repeatCount == 0) focusActiveCategory()
+                    return true
+                }
+            }
+            KeyEvent.KEYCODE_DPAD_DOWN -> {
+                val pos = itemAdapterPosition(channelList, focused)
+                if (pos >= 0 && pos >= channelAdapter.itemCount - 1) return true
+            }
+        }
+        return false
+    }
+
+    /** 왼쪽 열(카테고리 목록): ▶ = 채널 목록, ◀ = 막힘, 맨 위 ▲ = 막힘, 맨 아래 ▼ = 새로고침 버튼. */
+    private fun handleCategoryListDpad(event: KeyEvent, focused: View): Boolean {
+        when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                if (event.repeatCount == 0) focusChannelFromCategory()
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_LEFT -> return true
+            KeyEvent.KEYCODE_DPAD_UP -> {
+                val pos = itemAdapterPosition(categoryList, focused)
+                if (pos == 0) return true
+            }
+            KeyEvent.KEYCODE_DPAD_DOWN -> {
+                val pos = itemAdapterPosition(categoryList, focused)
+                if (pos >= 0 && pos >= categoryAdapter.itemCount - 1) {
+                    refreshButton.requestFocus()
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    /** 왼쪽 열 하단 버튼(새로고침 · 설정 · 종료): 위아래로 버튼 이동, 맨 위 ▲ = 현재 카테고리, ▶ = 채널 목록. */
+    private fun handleActionButtonsDpad(event: KeyEvent, focused: View): Boolean {
+        when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                if (event.repeatCount == 0) focusChannelFromCategory()
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_LEFT -> return true
+            KeyEvent.KEYCODE_DPAD_UP -> {
+                when (focused) {
+                    refreshButton -> { focusActiveCategory(); return true }
+                    settingsButton -> { refreshButton.requestFocus(); return true }
+                    exitButton -> { settingsButton.requestFocus(); return true }
+                }
+            }
+            KeyEvent.KEYCODE_DPAD_DOWN -> {
+                when (focused) {
+                    refreshButton -> { settingsButton.requestFocus(); return true }
+                    settingsButton -> { exitButton.requestFocus(); return true }
+                    exitButton -> return true
+                }
+            }
+        }
+        return false
+    }
+
+    private fun itemAdapterPosition(list: RecyclerView, focused: View): Int {
+        var v: View? = focused
+        while (v != null && v.parent !== list) {
+            v = v.parent as? View
+        }
+        return if (v != null) list.getChildAdapterPosition(v) else RecyclerView.NO_POSITION
+    }
+
+    private fun isInside(view: View, container: View): Boolean {
+        var current: View? = view
+        while (current != null) {
+            if (current === container) return true
+            current = current.parent as? View
+        }
+        return false
     }
 
     // ------------------------------------------------------------------
@@ -587,7 +799,8 @@ class MainActivity : Activity() {
         val autoplayCheck = dialog.findViewById<CheckBox>(R.id.autoplayCheck)
         val statusText = dialog.findViewById<TextView>(R.id.settingsStatus)
         val restoreButton = dialog.findViewById<Button>(R.id.restoreDefaultButton)
-        val refreshButton = dialog.findViewById<Button>(R.id.refreshNowButton)
+        val refreshButtonInDialog = dialog.findViewById<Button>(R.id.refreshNowButton)
+        val dialogExitButton = dialog.findViewById<Button>(R.id.exitButton)
         val closeButton = dialog.findViewById<Button>(R.id.closeButton)
         val saveButton = dialog.findViewById<Button>(R.id.saveButton)
 
@@ -617,7 +830,7 @@ class MainActivity : Activity() {
                 showOsdMessage(getString(R.string.settings_saved_same))
             }
         }
-        refreshButton.setOnClickListener {
+        refreshButtonInDialog.setOnClickListener {
             val newUrl = urlInput.text.toString().trim()
             if (newUrl.isEmpty()) {
                 statusText.text = getString(R.string.settings_url_required)
@@ -627,6 +840,10 @@ class MainActivity : Activity() {
             prefs.autoplayLast = autoplayCheck.isChecked
             dialog.dismiss()
             manualRefresh()
+        }
+        dialogExitButton.setOnClickListener {
+            dialog.dismiss()
+            exitApp()
         }
 
         dialog.window?.let { w ->
@@ -647,7 +864,7 @@ class MainActivity : Activity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     // ------------------------------------------------------------------
-    // 리모컨 키 처리
+    // 리모컨 키 처리 (전체 화면)
     // ------------------------------------------------------------------
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -672,14 +889,14 @@ class MainActivity : Activity() {
 
             KeyEvent.KEYCODE_DPAD_LEFT -> {
                 if (!drawerOpen) {
-                    openDrawer()
+                    openDrawer(DrawerFocus.CATEGORY)
                     return true
                 }
             }
 
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                if (drawerOpen) {
-                    closeDrawer()
+                if (!drawerOpen) {
+                    showSettings()
                     return true
                 }
             }
@@ -699,13 +916,17 @@ class MainActivity : Activity() {
             }
 
             KeyEvent.KEYCODE_CHANNEL_UP -> {
-                zap(1)
-                return true
+                if (!drawerOpen) {
+                    zap(1)
+                    return true
+                }
             }
 
             KeyEvent.KEYCODE_CHANNEL_DOWN -> {
-                zap(-1)
-                return true
+                if (!drawerOpen) {
+                    zap(-1)
+                    return true
+                }
             }
 
             KeyEvent.KEYCODE_MENU,
@@ -737,7 +958,7 @@ class MainActivity : Activity() {
         if (isOkKey(keyCode) && okDown) {
             okDown = false
             if (!okLongPressed && !drawerOpen && !errorVisible) {
-                openDrawer()
+                openDrawer(DrawerFocus.CHANNEL)
             }
             return true
         }
@@ -751,12 +972,22 @@ class MainActivity : Activity() {
             keyCode == KeyEvent.KEYCODE_BUTTON_A
     }
 
+    private fun exitApp() {
+        settingsDialog?.dismiss()
+        settingsDialog = null
+        finish()
+    }
+
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun onBackPressed() {
         when {
             settingsDialog?.isShowing == true -> settingsDialog?.dismiss()
-            drawerOpen -> closeDrawer()
-            else -> super.onBackPressed()
+            drawerOpen -> exitApp()
+            else -> {
+                // 전체 화면에서 뒤로: 바로 종료하지 않고 드로어를 연다. 한 번 더 누르면 종료.
+                openDrawer(DrawerFocus.CHANNEL)
+                Toast.makeText(this, R.string.exit_confirm_toast, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
