@@ -1,0 +1,189 @@
+# 한국TV 플레이어 (Korea TV Player)
+
+Android TV / Google TV 리모컨(D-pad)에 최적화된 **M3U / HLS 라이브 TV 플레이어**입니다.
+Kotlin + Jetpack Media3(ExoPlayer 1.4.1)로 만들었으며, 휴대폰·태블릿에도 설치됩니다.
+
+- 앱 이름: **한국TV 플레이어**
+- 패키지: `com.junghyun.koreatvplayer`
+- 최소 지원: Android 5.0 (API 21) / 타깃: Android 14 (API 34)
+- 기본 재생목록: `https://raw.githubusercontent.com/KIMJUNGHYUN-1234/wedding/main/korea_working_20261228.m3u` (한국 채널 61개)
+
+---
+
+## 기능
+
+| 기능 | 설명 |
+| --- | --- |
+| 전체 화면 라이브 재생 | 앱을 켜면 마지막으로 보던 채널(또는 첫 채널)을 바로 전체 화면으로 재생합니다. |
+| 채널 드로어 | 왼쪽에서 열리는 채널 목록. 카테고리 탭(전체 · 지상파·KBS · 교육·어린이 · 지역방송 · 보도·공공·경제 · 종합·문화·기타 · 종교 · 홈쇼핑)과 현재 채널 하이라이트, 리모컨 포커스 테두리. |
+| 즉시 채널 변경 | ▲/▼(또는 채널 업/다운 버튼)으로 이전·다음 채널로 바로 이동하고, 하단에 채널 번호·이름·카테고리를 3초간 표시합니다. |
+| 채널별 요청 헤더 | `#EXTVLCOPT:http-referrer=...` / `#EXTVLCOPT:http-user-agent=...` 와 `#EXTINF` 의 `http-referrer`, `http-user-agent` 속성을 읽어 채널마다 개별 적용합니다. → **TV조선·TV조선2(Referer)**, **WBC 복지TV(Chrome User-Agent)** 정상 재생. |
+| 자동 재시도 + 오류 안내 | 일시적인 네트워크 오류 시 1.2초·2.4초 간격으로 최대 2회 자동 재시도. 실패하면 한국어 오류 화면과 "다시 시도" 버튼을 표시합니다. |
+| 설정 | 재생목록(M3U) 주소 변경, 기본 GitHub 주소 복원, 지금 새로고침, 마지막 채널 자동 재생 켜기/끄기 (`SharedPreferences` 저장). |
+| 캐시 재생 | 받은 재생목록을 내부 저장소(`filesDir/playlist_cache.m3u`)에 저장해, Wi-Fi가 불안정해도 앱이 즉시 시작됩니다. 시작 후 네트워크로 조용히 최신 목록을 다시 받습니다. |
+| 화면 꺼짐 방지 | 재생 중에는 화면이 꺼지지 않습니다 (`FLAG_KEEP_SCREEN_ON`). |
+| Android TV 지원 | `android.software.leanback`(필수 아님), `LEANBACK_LAUNCHER` + `LAUNCHER` 아이콘, 320×180 TV 배너, 터치스크린 미사용 선언. |
+
+---
+
+## 리모컨 조작법
+
+| 버튼 | 동작 |
+| --- | --- |
+| **OK / Enter** (재생 중) | 채널 드로어 열기 / 닫기 |
+| **OK 길게 누르기** | 설정(재생목록 주소 변경) 열기 |
+| **◀** (드로어 닫힘) | 채널 드로어 열기 (오류 화면에서도 가능) |
+| **▶** (드로어 열림) | 채널 드로어 닫기 |
+| **▲ / ▼** (드로어 닫힘) | 이전 / 다음 채널 즉시 변경 |
+| **채널 업 / 다운** | 다음 / 이전 채널 |
+| **메뉴(≡) / 설정** | 설정 대화상자 열기 |
+| **재생/일시정지** | 재생 / 일시정지 |
+| **뒤로 가기** | 설정 닫기 → 드로어 닫기 → 앱 종료 |
+
+드로어가 열려 있을 때는 ▲/▼로 채널 목록을, ◀/▶로 카테고리 탭을 이동하고, OK로 선택합니다.
+드로어 상단의 **설정** 버튼으로도 설정을 열 수 있습니다.
+
+---
+
+## 프로젝트 구조
+
+```
+korea-tv-player/
+├── settings.gradle.kts            프로젝트 이름, 저장소(google/mavenCentral)
+├── build.gradle.kts               AGP 8.5.2 + Kotlin 2.0.21
+├── gradle.properties
+├── ci/
+│   └── build-apk.yml              GitHub Actions 워크플로 초안 (그대로 복사해 사용)
+└── app/
+    ├── build.gradle.kts           compileSdk 34 / minSdk 21 / Media3 1.4.1
+    ├── proguard-rules.pro
+    └── src/main/
+        ├── AndroidManifest.xml
+        ├── java/com/junghyun/koreatvplayer/
+        │   ├── MainActivity.kt        재생·리모컨 키·드로어·OSD·설정 대화상자
+        │   ├── M3uParser.kt           #EXTINF / #EXTVLCOPT 파서 (순수 Kotlin)
+        │   ├── PlaylistStore.kt       재생목록 다운로드 + 캐시
+        │   ├── Prefs.kt               SharedPreferences 설정 저장
+        │   ├── Channel.kt             채널 데이터 모델
+        │   ├── ChannelAdapter.kt      채널 목록 RecyclerView 어댑터
+        │   └── CategoryAdapter.kt     카테고리 탭 어댑터
+        └── res/
+            ├── layout/                activity_main, dialog_settings, item_channel, item_category
+            ├── drawable/ + drawable-xhdpi/banner.png (320×180)
+            ├── mipmap-*/ic_launcher.png (48~192px)
+            ├── color/category_text.xml
+            └── values/                colors, strings(한국어), themes
+```
+
+---
+
+## 빌드 방법 (GitHub Actions — 계정에 APK 받기)
+
+이 저장소(`KIMJUNGHYUN-1234/wedding`)의 `android-tv-app/` 폴더가 이 프로젝트입니다.
+GitHub Actions가 **`android-tv-app/` 폴더 기준으로** Gradle을 실행하도록 `ci/build-apk.yml` 이 설정되어 있습니다.
+
+### 1단계: 워크플로 파일 만들기 (딱 한 번)
+
+1. GitHub에서 `KIMJUNGHYUN-1234/wedding` 저장소로 들어갑니다.
+2. **Add file → Create new file** 클릭.
+3. 파일 이름 칸에 아래 주소를 그대로 입력합니다.
+
+   ```
+   .github/workflows/build-apk.yml
+   ```
+
+4. 이 프로젝트의 **`ci/build-apk.yml`** 파일 내용을 전부 복사해서 붙여넣습니다.
+5. 오른쪽 위 **Commit changes** 클릭.
+
+> 커밋하는 순간 `push` 트리거(`.github/workflows/build-apk.yml`, `android-tv-app/**`)가 걸려 **자동으로 빌드가 시작**됩니다. 따로 버튼을 누를 필요가 없습니다.
+
+### 2단계: 완성된 APK 내려받기
+
+빌드가 성공하면 APK가 **두 곳**에 자동으로 올라갑니다.
+
+**① Android TV Downloader 앱용 직접 주소 (로그인 불필요)**
+
+```
+https://github.com/KIMJUNGHYUN-1234/wedding/releases/download/tv-latest/korea-tv-player.apk
+```
+
+빌드할 때마다 GitHub Release의 **`tv-latest`** 태그에 `korea-tv-player.apk` 파일이 자동으로 새로 게시되므로, 주소는 항상 같고 내용은 항상 최신 빌드입니다. TV의 Downloader 앱 주소창에 이 주소를 그대로 넣으면 됩니다.
+
+**② Actions Artifacts**
+
+1. 저장소 상단 **Actions** 탭 → **Build Korea TV Player APK** 워크플로 선택.
+2. 가장 최근 실행(초록 체크)을 클릭합니다.
+3. 페이지 아래 **Artifacts** 영역에서 **`korea-tv-player-debug-apk`** 를 클릭해 ZIP을 내려받습니다.
+4. ZIP을 풀면 **`app-debug.apk`** 가 나옵니다. (디버그 키로 서명되어 있어 TV에 바로 설치할 수 있습니다.)
+
+다시 빌드하고 싶을 때는 Actions 탭 → **Run workflow** 를 누르거나, `android-tv-app/` 폴더의 파일을 수정해 커밋하면 됩니다.
+
+### 빌드 환경 (워크플로가 자동 구성)
+
+- `ubuntu-latest` + **JDK 17 (Temurin)** + **Gradle 8.7** (`gradle/actions/setup-gradle@v4`, Gradle 래퍼 파일 없이 동작)
+- AGP 8.5.2 · Kotlin 2.0.21 · Media3 1.4.1 · RecyclerView 1.3.2 · core-ktx 1.13.1
+- 의존성은 모두 `google()` / `mavenCentral()` 공식 저장소만 사용합니다.
+- 워크플로 권한: `contents: write` (Artifact 업로드 + Release `tv-latest` 게시용, 내장 `GITHUB_TOKEN` 사용 · 외부 액션 없음)
+
+---
+
+## Android TV / 스마트박스에 설치하기
+
+**방법 A — Downloader 앱 (추천, PC 없이 TV에서)**
+
+1. TV에 **Downloader by AFTVnews** 앱을 설치합니다 (Google Play에서 `Downloader` 검색).
+2. Downloader 주소창에 아래 주소를 입력합니다. (로그인 필요 없음)
+
+   ```
+   https://github.com/KIMJUNGHYUN-1234/wedding/releases/download/tv-latest/korea-tv-player.apk
+   ```
+
+3. 다운로드가 끝나면 설치 확인 창이 뜹니다. "출처를 알 수 없는 앱 설치"를 허용하고 설치합니다.
+4. 홈 화면에 **한국TV 플레이어** 배너와 아이콘이 생깁니다.
+
+USB 메모리에 `app-debug.apk` 를 넣어 TV의 파일 관리자(X-plore 등)로 설치해도 됩니다.
+
+**방법 B — ADB로 PC에서 설치**
+
+```bash
+adb connect <TV_IP>:5555
+adb install -r app-debug.apk
+```
+
+설치가 끝나면 리모컨의 OK 버튼으로 첫 채널이 바로 재생됩니다.
+
+---
+
+## 설정 (재생목록 주소 변경 등)
+
+리모컨 **메뉴** 버튼 또는 **OK 길게 누르기** → 설정 대화상자
+
+- **재생목록(M3U) 주소**: 다른 M3U 주소로 바꿀 수 있습니다.
+- **기본 주소 복원**: GitHub의 기본 주소(`…/wedding/main/korea_working_20261228.m3u`)로 되돌립니다.
+- **지금 새로고침**: 주소를 저장하고 네트워크에서 재생목록을 새로 받아 현재 채널을 다시 시작합니다.
+- **저장**: 주소·자동 재생 설정을 저장합니다(주소가 바뀌면 자동으로 다시 불러옵니다).
+- **앱 시작 시 마지막 시청 채널 자동 재생**: 끄면 항상 첫 채널부터 시작합니다.
+
+> 참고: 이 재생목록의 KBS·채널A 주소는 서명 토큰이 12시간마다 자동 갱신됩니다. 앱은 시작할 때와 "지금 새로고침" 때 항상 최신 재생목록을 새로 받아오므로, 토큰이 갱신되면 앱을 다시 열거나 새로고침만 하면 됩니다.
+
+---
+
+## 로컬에서 직접 빌드하기 (선택)
+
+Android Studio(Ladybug 이상, JDK 17)에서 `korea-tv-player` 폴더를 열고 **Run ▶** 하거나, 터미널에서:
+
+```bash
+cd korea-tv-player
+gradle :app:assembleDebug
+# 결과물: app/build/outputs/apk/debug/app-debug.apk
+```
+
+릴리스용 서명 APK가 필요하면 Android Studio의 **Build → Generate Signed App Bundle / APK** 로 keystore를 만들어 `assembleRelease`로 빌드하면 됩니다. (디버그 APK로도 사이드로딩 설치는 충분합니다.)
+
+---
+
+## 참고
+
+- `usesCleartextTraffic="true"`: 일부 공개 IPTV 스트림·리다이렉트가 HTTP를 사용하므로 허용했습니다.
+- 기본 플레이어 User-Agent는 `VLC/3.0.20 LibVLC/3.0.20` 이며, 재생목록에 채널별 User-Agent가 있으면 그 값을 사용합니다.
+- 이 앱은 공개적으로 배포된 스트림 주소를 재생하는 플레이어이며, 채널 콘텐츠에 대한 권리는 각 방송사에 있습니다.
