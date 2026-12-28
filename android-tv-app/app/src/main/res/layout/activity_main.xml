@@ -207,23 +207,51 @@
             android:baselineAligned="false"
             android:orientation="horizontal">
 
-            <!-- 왼쪽 열: 카테고리 목록 + 하단 액션 버튼 -->
+            <!-- 왼쪽 열: 국가 버튼 2개(한국방송 · 베트남방송) + 하단 액션 버튼 -->
             <LinearLayout
                 android:layout_width="184dp"
                 android:layout_height="match_parent"
                 android:descendantFocusability="afterDescendants"
                 android:orientation="vertical">
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/categoryList"
+                <!-- 국가 버튼: 이 두 개만 크게 표시한다 (스크롤·잘림 없음) -->
+                <Button
+                    android:id="@+id/countryKoreaButton"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
+                    android:layout_marginBottom="8dp"
                     android:layout_weight="1"
-                    android:clipToPadding="false"
-                    android:descendantFocusability="afterDescendants"
-                    android:focusable="false"
-                    android:overScrollMode="never"
-                    android:scrollbars="none" />
+                    android:background="@drawable/bg_country"
+                    android:focusable="true"
+                    android:focusableInTouchMode="false"
+                    android:gravity="center"
+                    android:minHeight="52dp"
+                    android:minWidth="0dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/country_korea"
+                    android:textColor="@color/country_text"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/countryVietnamButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginBottom="10dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_country"
+                    android:focusable="true"
+                    android:focusableInTouchMode="false"
+                    android:gravity="center"
+                    android:minHeight="52dp"
+                    android:minWidth="0dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/country_vietnam"
+                    android:textColor="@color/country_text"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
 
                 <View
                     android:layout_width="match_parent"

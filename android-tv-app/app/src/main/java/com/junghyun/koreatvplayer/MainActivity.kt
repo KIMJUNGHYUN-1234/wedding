@@ -1,6 +1,7 @@
 package com.junghyun.koreatvplayer
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.Dialog
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -46,23 +47,25 @@ import java.util.Locale
  *
  * 전체 화면(드로어 닫힘) 리모컨 조작
  * - OK / Enter 짧게: 채널 드로어 열기 (오른쪽 열의 현재 시청 채널에 포커스)
- * - ◀ (D-pad Left): 채널 드로어 열기 (왼쪽 열의 현재 카테고리에 포커스)
+ * - ◀ (D-pad Left): 채널 드로어 열기 (왼쪽 열의 현재 국가 버튼 — 한국방송/베트남방송 — 에 포커스)
  * - ▶ (D-pad Right): 설정 대화상자 바로 열기 (새로고침 · 주소 · 자동재생 · 앱 종료)
  * - 뒤로 가기: 채널 드로어 열기 ("한 번 더 누르면 종료됩니다") → 드로어에서 한 번 더 누르면 앱 종료
  * - ▲ / ▼ 또는 채널 업·다운: 이전·다음 채널 즉시 변경 + 하단 OSD
  * - 메뉴 버튼 / OK 길게 누르기: 설정 대화상자 열기
  *
- * 채널 드로어 (2열 사이드바: 왼쪽 카테고리+버튼 | 오른쪽 채널 목록)
- * - 채널 목록의 어느 행에서든 ◀: 왼쪽 열의 현재 카테고리로 즉시 이동 (맨 위로 스크롤할 필요 없음)
- * - 카테고리/버튼에서 ▶: 오른쪽 채널 목록으로 즉시 이동 (현재 채널 또는 첫 채널)
- * - 카테고리에서 OK: 카테고리 선택 후 채널 목록 맨 위로 포커스
- * - 채널 목록 맨 첫 행에서 ▲: 현재 카테고리로 이동
+ * 채널 드로어 (2열 사이드바: 왼쪽 국가 버튼(한국방송 · 베트남방송)+새로고침·설정·종료 | 오른쪽 채널 목록)
+ * - 왼쪽 열에는 국가 버튼 2개(한국방송 · 베트남방송)만 크게 표시한다 (스크롤·잘림 없음)
+ * - 채널 행의 작은 회색 글씨로 원래 그룹(지상파·KBS, VN · VTV 등)을 유지한다
+ * - 채널 목록의 어느 행에서든 ◀: 왼쪽 열의 현재 국가 버튼으로 즉시 이동 (맨 위로 스크롤할 필요 없음)
+ * - 국가 버튼/하단 버튼에서 ▶: 오른쪽 채널 목록으로 즉시 이동 (현재 채널 또는 첫 채널)
+ * - 국가 버튼에서 OK: 해당 국가 채널만 표시하고 채널 목록 맨 위로 포커스
+ * - 채널 목록 맨 첫 행에서 ▲: 현재 국가 버튼으로 이동
  * - 뒤로 가기: 앱 종료
  */
 @OptIn(UnstableApi::class)
 class MainActivity : Activity() {
 
-    private enum class DrawerFocus { CHANNEL, CATEGORY }
+    private enum class DrawerFocus { CHANNEL, COUNTRY }
 
     private lateinit var prefs: Prefs
 
@@ -83,16 +86,15 @@ class MainActivity : Activity() {
     private lateinit var refreshButton: Button
     private lateinit var settingsButton: Button
     private lateinit var exitButton: Button
-    private lateinit var categoryList: RecyclerView
+    private lateinit var countryKoreaButton: Button
+    private lateinit var countryVietnamButton: Button
     private lateinit var channelList: RecyclerView
 
     private lateinit var player: ExoPlayer
     private lateinit var channelAdapter: ChannelAdapter
-    private lateinit var categoryAdapter: CategoryAdapter
 
     private val channels = ArrayList<Channel>()
-    private val categories = ArrayList<String>()
-    private var currentCategory: String = CATEGORY_ALL
+    private var currentCountry: String = COUNTRY_KOREA
 
     private var currentIndex = -1
     private var drawerOpen = false
@@ -102,6 +104,7 @@ class MainActivity : Activity() {
     private var autoRetries = 0
     private var wasPlayingOnStop = false
     private var settingsDialog: Dialog? = null
+    private var exitDialog: AlertDialog? = null
 
     private val handler = Handler(Looper.getMainLooper())
 
@@ -182,7 +185,8 @@ class MainActivity : Activity() {
         refreshButton = findViewById(R.id.refreshButton)
         settingsButton = findViewById(R.id.settingsButton)
         exitButton = findViewById(R.id.exitButton)
-        categoryList = findViewById(R.id.categoryList)
+        countryKoreaButton = findViewById(R.id.countryKoreaButton)
+        countryVietnamButton = findViewById(R.id.countryVietnamButton)
         channelList = findViewById(R.id.channelList)
     }
 
@@ -197,24 +201,22 @@ class MainActivity : Activity() {
 
     private fun setupDrawer() {
         channelAdapter = ChannelAdapter { index -> onChannelSelected(index) }
-        categoryAdapter = CategoryAdapter { category -> onCategorySelected(category) }
 
         // 오른쪽 열: 채널 목록 (세로)
         channelList.layoutManager = LinearLayoutManager(this)
         channelList.adapter = channelAdapter
         channelList.itemAnimator = null
 
-        // 왼쪽 열: 카테고리 목록 (세로 한 줄, 전체 카테고리가 한 화면에 보임)
-        categoryList.layoutManager = LinearLayoutManager(this)
-        categoryList.adapter = categoryAdapter
-        categoryList.itemAnimator = null
+        // 왼쪽 열: 국가 버튼 2개 (한국방송 · 베트남방송)
+        countryKoreaButton.setOnClickListener { onCountrySelected(COUNTRY_KOREA) }
+        countryVietnamButton.setOnClickListener { onCountrySelected(COUNTRY_VIETNAM) }
 
         refreshButton.setOnClickListener {
             closeDrawer()
             manualRefresh()
         }
         settingsButton.setOnClickListener { showSettings() }
-        exitButton.setOnClickListener { exitApp() }
+        exitButton.setOnClickListener { showExitConfirmDialog() }
         retryButton.setOnClickListener { onRetryClicked() }
     }
 
@@ -252,27 +254,16 @@ class MainActivity : Activity() {
     private fun applyChannelList(list: List<Channel>) {
         channels.clear()
         channels.addAll(list)
-        rebuildCategories()
         refreshDrawerCount()
     }
 
-    private fun rebuildCategories() {
-        val fixedOrder = listOf(
-            "지상파·KBS", "교육·어린이", "지역방송", "보도·공공·경제",
-            "종합·문화·기타", "종교", "홈쇼핑"
-        )
-        val present = channels.map { it.group }
-            .filter { it.isNotBlank() && it != CATEGORY_ALL }
-            .distinct()
+    /** 채널의 원래 그룹(group-title)을 보고 한국방송/베트남방송 중 어디에 속하는지 정한다. */
+    private fun countryOf(channel: Channel): String =
+        if (channel.group.startsWith(VN_GROUP_PREFIX)) COUNTRY_VIETNAM else COUNTRY_KOREA
 
-        categories.clear()
-        categories.add(CATEGORY_ALL)
-        for (g in fixedOrder) if (present.contains(g)) categories.add(g)
-        for (g in present) if (!categories.contains(g)) categories.add(g)
-
-        if (!categories.contains(currentCategory)) currentCategory = CATEGORY_ALL
-        categoryAdapter.selected = currentCategory
-        categoryAdapter.items = categories.toList()
+    private fun updateCountrySelection() {
+        countryKoreaButton.isSelected = currentCountry == COUNTRY_KOREA
+        countryVietnamButton.isSelected = currentCountry == COUNTRY_VIETNAM
     }
 
     private fun refreshDrawerCount() {
@@ -320,8 +311,7 @@ class MainActivity : Activity() {
                 channelAdapter.activeIndex = idx
             }
             if (drawerOpen) {
-                categoryAdapter.selected = currentCategory
-                categoryAdapter.notifyDataSetChanged()
+                updateCountrySelection()
                 applyFilter()
                 val pos = channelAdapter.positionOf(currentIndex).let { if (it >= 0) it else 0 }
                 focusChannelItem(pos)
@@ -348,8 +338,7 @@ class MainActivity : Activity() {
             if (target >= 0) playChannel(target, showOsd = true)
 
             if (drawerOpen) {
-                categoryAdapter.selected = currentCategory
-                categoryAdapter.notifyDataSetChanged()
+                updateCountrySelection()
                 applyFilter()
                 val pos = channelAdapter.positionOf(currentIndex).let { if (it >= 0) it else 0 }
                 focusChannelItem(pos)
@@ -530,7 +519,7 @@ class MainActivity : Activity() {
     }
 
     // ------------------------------------------------------------------
-    // 채널 드로어 (2열: 왼쪽 카테고리+버튼 | 오른쪽 채널 목록)
+    // 채널 드로어 (2열: 왼쪽 국가 버튼 + 하단 버튼 | 오른쪽 채널 목록)
     // ------------------------------------------------------------------
 
     private fun openDrawer(focus: DrawerFocus = DrawerFocus.CHANNEL) {
@@ -539,16 +528,9 @@ class MainActivity : Activity() {
         drawerPanel.visibility = View.VISIBLE
         refreshDrawerCount()
 
-        // OK·뒤로로 열 때: 현재 재생 채널이 현재 카테고리 필터에 없으면 '전체'로 되돌린다
-        if (focus == DrawerFocus.CHANNEL) {
-            val cur = channels.getOrNull(currentIndex)
-            if (currentCategory != CATEGORY_ALL && cur != null && cur.group != currentCategory) {
-                currentCategory = CATEGORY_ALL
-            }
-        }
-
-        categoryAdapter.selected = currentCategory
-        categoryAdapter.notifyDataSetChanged()
+        // 재생 중인 채널의 국가(한국방송/베트남방송)에 왼쪽 국가 버튼을 맞춘다
+        channels.getOrNull(currentIndex)?.let { currentCountry = countryOf(it) }
+        updateCountrySelection()
         applyFilter()
 
         when (focus) {
@@ -556,7 +538,7 @@ class MainActivity : Activity() {
                 val pos = channelAdapter.positionOf(currentIndex).let { if (it >= 0) it else 0 }
                 focusChannelItem(pos)
             }
-            DrawerFocus.CATEGORY -> focusActiveCategory()
+            DrawerFocus.COUNTRY -> focusActiveCountry()
         }
     }
 
@@ -571,7 +553,7 @@ class MainActivity : Activity() {
         val filtered = ArrayList<ChannelAdapter.Item>()
         for (i in channels.indices) {
             val ch = channels[i]
-            if (currentCategory == CATEGORY_ALL || ch.group == currentCategory) {
+            if (countryOf(ch) == currentCountry) {
                 filtered.add(ChannelAdapter.Item(ch, i))
             }
         }
@@ -579,15 +561,14 @@ class MainActivity : Activity() {
         channelAdapter.items = filtered
     }
 
-    private fun onCategorySelected(category: String) {
-        if (currentCategory != category) {
-            currentCategory = category
-            categoryAdapter.selected = category
-            categoryAdapter.notifyDataSetChanged()
+    private fun onCountrySelected(country: String) {
+        if (currentCountry != country) {
+            currentCountry = country
+            updateCountrySelection()
             applyFilter()
             channelList.scrollToPosition(0)
         }
-        // 카테고리를 고르면 오른쪽 채널 목록의 맨 위(첫 채널)로 포커스
+        // 국가 버튼을 고르면 오른쪽 채널 목록의 맨 위(첫 채널)로 포커스
         focusChannelItem(0)
     }
 
@@ -601,15 +582,15 @@ class MainActivity : Activity() {
         }
     }
 
-    /** 왼쪽 열의 현재 선택된 카테고리로 포커스 이동. */
-    private fun focusActiveCategory() {
+    /** 왼쪽 열의 현재 국가 버튼(한국방송 또는 베트남방송)으로 포커스 이동. */
+    private fun focusActiveCountry() {
         if (!drawerOpen) return
-        val pos = categories.indexOf(currentCategory).let { if (it >= 0) it else 0 }
-        focusCategoryItem(pos)
+        val target = if (currentCountry == COUNTRY_VIETNAM) countryVietnamButton else countryKoreaButton
+        target.requestFocus()
     }
 
-    /** 왼쪽 열(카테고리/버튼)에서 ▶: 오른쪽 채널 목록으로 이동 (현재 채널이 보이면 그 행, 아니면 첫 행). */
-    private fun focusChannelFromCategory() {
+    /** 왼쪽 열(국가 버튼/하단 버튼)에서 ▶: 오른쪽 채널 목록으로 이동 (현재 채널이 보이면 그 행, 아니면 첫 행). */
+    private fun focusChannelFromLeftColumn() {
         if (!drawerOpen) return
         var pos = channelAdapter.positionOf(currentIndex)
         if (pos < 0) {
@@ -647,34 +628,12 @@ class MainActivity : Activity() {
         }, if (attempt == 0) 0L else 50L)
     }
 
-    /** 왼쪽 카테고리 목록의 한 항목으로 포커스 이동. */
-    private fun focusCategoryItem(position: Int) {
-        if (!drawerOpen || position < 0 || position >= categoryAdapter.itemCount) return
-        categoryList.postDelayed({
-            if (!drawerOpen || position >= categoryAdapter.itemCount) return@postDelayed
-            categoryList.scrollToPosition(position)
-            requestCategoryFocus(position, 0)
-        }, 20L)
-    }
-
-    private fun requestCategoryFocus(position: Int, attempt: Int) {
-        categoryList.postDelayed({
-            if (!drawerOpen || position >= categoryAdapter.itemCount) return@postDelayed
-            val holder = categoryList.findViewHolderForAdapterPosition(position)
-            if (holder != null) {
-                holder.itemView.requestFocus()
-            } else if (attempt < 12) {
-                requestCategoryFocus(position, attempt + 1)
-            }
-        }, if (attempt == 0) 0L else 50L)
-    }
-
     /**
-     * 드로어가 열려 있을 때 2열(왼쪽 카테고리·버튼 ↔ 오른쪽 채널 목록) 사이의 D-pad 이동을
+     * 드로어가 열려 있을 때 2열(왼쪽 국가 버튼·하단 버튼 ↔ 오른쪽 채널 목록) 사이의 D-pad 이동을
      * 기본 포커스 탐색에 맡기지 않고 명시적으로 처리한다.
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (drawerOpen && settingsDialog?.isShowing != true && event.action == KeyEvent.ACTION_DOWN) {
+        if (drawerOpen && settingsDialog?.isShowing != true && exitDialog?.isShowing != true && event.action == KeyEvent.ACTION_DOWN) {
             if (handleDrawerDpad(event)) return true
         }
         return super.dispatchKeyEvent(event)
@@ -684,18 +643,18 @@ class MainActivity : Activity() {
         val focused = currentFocus ?: return false
         return when {
             isInside(focused, channelList) -> handleChannelListDpad(event, focused)
-            isInside(focused, categoryList) -> handleCategoryListDpad(event, focused)
+            focused === countryKoreaButton || focused === countryVietnamButton -> handleCountryDpad(event, focused)
             focused === refreshButton || focused === settingsButton || focused === exitButton ->
                 handleActionButtonsDpad(event, focused)
             else -> false
         }
     }
 
-    /** 오른쪽 열(채널 목록): ◀ = 현재 카테고리, ▶ = 드로어 닫기, 첫 행 ▲ = 현재 카테고리. */
+    /** 오른쪽 열(채널 목록): ◀ = 현재 국가 버튼, ▶ = 드로어 닫기, 첫 행 ▲ = 현재 국가 버튼. */
     private fun handleChannelListDpad(event: KeyEvent, focused: View): Boolean {
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_LEFT -> {
-                if (event.repeatCount == 0) focusActiveCategory()
+                if (event.repeatCount == 0) focusActiveCountry()
                 return true
             }
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
@@ -705,7 +664,7 @@ class MainActivity : Activity() {
             KeyEvent.KEYCODE_DPAD_UP -> {
                 val pos = itemAdapterPosition(channelList, focused)
                 if (pos == 0) {
-                    if (event.repeatCount == 0) focusActiveCategory()
+                    if (event.repeatCount == 0) focusActiveCountry()
                     return true
                 }
             }
@@ -717,40 +676,37 @@ class MainActivity : Activity() {
         return false
     }
 
-    /** 왼쪽 열(카테고리 목록): ▶ = 채널 목록, ◀ = 막힘, 맨 위 ▲ = 막힘, 맨 아래 ▼ = 새로고침 버튼. */
-    private fun handleCategoryListDpad(event: KeyEvent, focused: View): Boolean {
+    /** 왼쪽 열 상단 국가 버튼(한국방송 · 베트남방송): ▶ = 채널 목록, ◀·▲ = 막힘, ▼ = 다음 버튼(한국 → 베트남 → 새로고침). */
+    private fun handleCountryDpad(event: KeyEvent, focused: View): Boolean {
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                if (event.repeatCount == 0) focusChannelFromCategory()
+                if (event.repeatCount == 0) focusChannelFromLeftColumn()
                 return true
             }
             KeyEvent.KEYCODE_DPAD_LEFT -> return true
-            KeyEvent.KEYCODE_DPAD_UP -> {
-                val pos = itemAdapterPosition(categoryList, focused)
-                if (pos == 0) return true
-            }
+            KeyEvent.KEYCODE_DPAD_UP -> return true
             KeyEvent.KEYCODE_DPAD_DOWN -> {
-                val pos = itemAdapterPosition(categoryList, focused)
-                if (pos >= 0 && pos >= categoryAdapter.itemCount - 1) {
-                    refreshButton.requestFocus()
-                    return true
+                if (event.repeatCount == 0) {
+                    if (focused === countryKoreaButton) countryVietnamButton.requestFocus()
+                    else refreshButton.requestFocus()
                 }
+                return true
             }
         }
         return false
     }
 
-    /** 왼쪽 열 하단 버튼(새로고침 · 설정 · 종료): 위아래로 버튼 이동, 맨 위 ▲ = 현재 카테고리, ▶ = 채널 목록. */
+    /** 왼쪽 열 하단 버튼(새로고침 · 설정 · 종료): 위아래로 버튼 이동, 맨 위 ▲ = 현재 국가 버튼, ▶ = 채널 목록. */
     private fun handleActionButtonsDpad(event: KeyEvent, focused: View): Boolean {
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                if (event.repeatCount == 0) focusChannelFromCategory()
+                if (event.repeatCount == 0) focusChannelFromLeftColumn()
                 return true
             }
             KeyEvent.KEYCODE_DPAD_LEFT -> return true
             KeyEvent.KEYCODE_DPAD_UP -> {
                 when (focused) {
-                    refreshButton -> { focusActiveCategory(); return true }
+                    refreshButton -> { focusActiveCountry(); return true }
                     settingsButton -> { refreshButton.requestFocus(); return true }
                     exitButton -> { settingsButton.requestFocus(); return true }
                 }
@@ -853,7 +809,7 @@ class MainActivity : Activity() {
         }
         dialogExitButton.setOnClickListener {
             dialog.dismiss()
-            exitApp()
+            showExitConfirmDialog()
         }
 
         dialog.window?.let { w ->
@@ -913,7 +869,7 @@ class MainActivity : Activity() {
 
             KeyEvent.KEYCODE_DPAD_LEFT -> {
                 if (!drawerOpen) {
-                    openDrawer(DrawerFocus.CATEGORY)
+                    openDrawer(DrawerFocus.COUNTRY)
                     return true
                 }
             }
@@ -996,7 +952,37 @@ class MainActivity : Activity() {
             keyCode == KeyEvent.KEYCODE_BUTTON_A
     }
 
+    /**
+     * 종료 확인 대화상자. '취소'에 먼저 포커스를 두어 실수로 OK를 눌러도 바로 꺼지지 않는다.
+     * 드로어의 '종료' 버튼, 설정의 '앱 종료' 버튼, 드로어에서 뒤로 가기 → 모두 이 대화상자를 띄운다.
+     */
+    private fun showExitConfirmDialog() {
+        if (exitDialog?.isShowing == true) return
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.exit_confirm_title)
+            .setMessage(R.string.exit_confirm_message)
+            .setNegativeButton(R.string.cancel) { d, _ -> d.dismiss() }
+            .setPositiveButton(R.string.action_exit) { _, _ -> exitApp() }
+            .create()
+        dialog.setOnShowListener {
+            val cancelButton = dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+            cancelButton?.requestFocus()
+            cancelButton?.post {
+                if (dialog.isShowing && dialog.currentFocus !== cancelButton) cancelButton.requestFocus()
+            }
+        }
+        dialog.setOnDismissListener {
+            if (exitDialog === dialog) exitDialog = null
+            if (drawerOpen && settingsDialog?.isShowing != true) exitButton.requestFocus()
+            else if (!drawerOpen) root.requestFocus()
+        }
+        exitDialog = dialog
+        dialog.show()
+    }
+
     private fun exitApp() {
+        exitDialog?.dismiss()
+        exitDialog = null
         settingsDialog?.dismiss()
         settingsDialog = null
         finish()
@@ -1005,10 +991,12 @@ class MainActivity : Activity() {
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun onBackPressed() {
         when {
+            exitDialog?.isShowing == true -> exitDialog?.dismiss()
             settingsDialog?.isShowing == true -> settingsDialog?.dismiss()
-            drawerOpen -> exitApp()
+            // 드로어에서 뒤로: 바로 끄지 않고 종료할지 먼저 물어본다
+            drawerOpen -> showExitConfirmDialog()
             else -> {
-                // 전체 화면에서 뒤로: 바로 종료하지 않고 드로어를 연다. 한 번 더 누르면 종료.
+                // 전체 화면에서 뒤로: 바로 종료하지 않고 드로어를 연다. 한 번 더 누르면 종료 확인.
                 openDrawer(DrawerFocus.CHANNEL)
                 Toast.makeText(this, R.string.exit_confirm_toast, Toast.LENGTH_SHORT).show()
             }
@@ -1047,6 +1035,8 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        exitDialog?.dismiss()
+        exitDialog = null
         settingsDialog?.dismiss()
         settingsDialog = null
         player.removeListener(playerListener)
