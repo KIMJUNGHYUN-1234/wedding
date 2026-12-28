@@ -43,7 +43,7 @@ import androidx.recyclerview.widget.RecyclerView
 import java.util.Locale
 
 /**
- * 한국TV 플레이어 메인 화면 (v1.2).
+ * 한국TV 플레이어 메인 화면 (v1.3).
  *
  * 전체 화면(드로어 닫힘) 리모컨 조작
  * - OK / Enter 짧게: 채널 드로어 열기 (오른쪽 열의 현재 시청 채널에 포커스)
@@ -59,6 +59,7 @@ import java.util.Locale
  * - 채널 목록의 어느 행에서든 ◀: 왼쪽 열의 현재 국가 버튼으로 즉시 이동 (맨 위로 스크롤할 필요 없음)
  * - 국가 버튼/하단 버튼에서 ▶: 오른쪽 채널 목록으로 즉시 이동 (현재 채널 또는 첫 채널)
  * - 국가 버튼에서 OK: 해당 국가 채널만 표시하고 채널 목록 맨 위로 포커스
+ * - 왼쪽 열 ▲▼: 한국방송 ↔ 베트남방송 ↔ 새로고침 ↔ 설정 ↔ 종료 를 위아래로 한 줄 이동
  * - 채널 목록 맨 첫 행에서 ▲: 현재 국가 버튼으로 이동
  * - 뒤로 가기: 앱 종료
  */
@@ -676,7 +677,7 @@ class MainActivity : Activity() {
         return false
     }
 
-    /** 왼쪽 열 상단 국가 버튼(한국방송 · 베트남방송): ▶ = 채널 목록, ◀·▲ = 막힘, ▼ = 다음 버튼(한국 → 베트남 → 새로고침). */
+    /** 왼쪽 열 상단 국가 버튼(한국방송 · 베트남방송): ▶ = 채널 목록, ◀ = 막힘, ▲ = 위 버튼(베트남 → 한국), ▼ = 다음 버튼(한국 → 베트남 → 새로고침). */
     private fun handleCountryDpad(event: KeyEvent, focused: View): Boolean {
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
@@ -684,7 +685,12 @@ class MainActivity : Activity() {
                 return true
             }
             KeyEvent.KEYCODE_DPAD_LEFT -> return true
-            KeyEvent.KEYCODE_DPAD_UP -> return true
+            KeyEvent.KEYCODE_DPAD_UP -> {
+                if (event.repeatCount == 0 && focused === countryVietnamButton) {
+                    countryKoreaButton.requestFocus()
+                }
+                return true
+            }
             KeyEvent.KEYCODE_DPAD_DOWN -> {
                 if (event.repeatCount == 0) {
                     if (focused === countryKoreaButton) countryVietnamButton.requestFocus()
@@ -696,7 +702,7 @@ class MainActivity : Activity() {
         return false
     }
 
-    /** 왼쪽 열 하단 버튼(새로고침 · 설정 · 종료): 위아래로 버튼 이동, 맨 위 ▲ = 현재 국가 버튼, ▶ = 채널 목록. */
+    /** 왼쪽 열 하단 버튼(새로고침 · 설정 · 종료): 위아래로 한 줄 이동(종료 ↔ 설정 ↔ 새로고침 ↔ 베트남방송 ↔ 한국방송), ▶ = 채널 목록. */
     private fun handleActionButtonsDpad(event: KeyEvent, focused: View): Boolean {
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
@@ -706,7 +712,7 @@ class MainActivity : Activity() {
             KeyEvent.KEYCODE_DPAD_LEFT -> return true
             KeyEvent.KEYCODE_DPAD_UP -> {
                 when (focused) {
-                    refreshButton -> { focusActiveCountry(); return true }
+                    refreshButton -> { countryVietnamButton.requestFocus(); return true }
                     settingsButton -> { refreshButton.requestFocus(); return true }
                     exitButton -> { settingsButton.requestFocus(); return true }
                 }
